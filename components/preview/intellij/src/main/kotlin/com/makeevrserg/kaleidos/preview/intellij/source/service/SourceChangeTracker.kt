@@ -6,6 +6,7 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.vfs.VirtualFile
 import com.makeevrserg.kaleidos.core.di.ProjectDependencies
 import com.makeevrserg.kaleidos.preview.api.feature.api.PreviewStore
+import com.makeevrserg.kaleidos.preview.intellij.source.api.PreviewTracker
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -22,7 +23,7 @@ import kotlinx.coroutines.flow.callbackFlow
 internal class SourceChangeTracker(
     private val projectDependencies: ProjectDependencies,
     private val contract: PreviewStore
-) {
+) : PreviewTracker {
     private fun VirtualFile.isProjectKotlinSource(): Boolean {
         return extension in KOTLIN_EXTENSIONS && projectDependencies.fileIndex.isInContent(this)
     }
@@ -44,7 +45,7 @@ internal class SourceChangeTracker(
     }
 
     /** Reports edits until cancelled. */
-    suspend fun track() = changedFileNames().collect(contract::onSourceChanged)
+    override suspend fun track() = changedFileNames().collect(contract::onSourceChanged)
 
     private companion object {
         val KOTLIN_EXTENSIONS = setOf("kt", "kts")

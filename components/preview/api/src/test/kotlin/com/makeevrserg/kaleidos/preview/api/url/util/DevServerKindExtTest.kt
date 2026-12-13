@@ -31,10 +31,7 @@ class DevServerKindExtTest {
             focusedFqn = null
         )
 
-        assertEquals(
-            "http://localhost:8085/kaleidos.html?preview=app.CardPreview,app.DarkCardPreview",
-            url
-        )
+        assertEquals("http://localhost:8085/kaleidos.html?preview=app.CardPreview,app.DarkCardPreview", url)
     }
 
     @Test
@@ -86,9 +83,6 @@ class DevServerKindExtTest {
             preview.fqn
         )
 
-        assertEquals(
-            "http://localhost:8085/kaleidos.html?preview=app.%60Card+%26+Co%60#app.%60Card+%26+Co%60",
-            url
-        )
+        assertEquals("http://localhost:8085/kaleidos.html?preview=app.%60Card+%26+Co%60#app.%60Card+%26+Co%60", url)
     }
 }

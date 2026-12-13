@@ -21,21 +21,21 @@ internal class FakeBrowserPageRegistration {
         private set
 
     fun registerLoadHandler(destination: SendChannel<BrowserPageEvent>): AutoCloseable {
-        loadRegistrationFailure?.let { failure -> throw failure }
+        loadRegistrationFailure?.let { t -> throw t }
         calls.add("register-load")
         events = destination
         return AutoCloseable { calls.add("remove-load") }
     }
 
     fun registerTitleHandler(destination: SendChannel<BrowserPageEvent>): AutoCloseable {
-        titleRegistrationFailure?.let { failure -> throw failure }
+        titleRegistrationFailure?.let { t -> throw t }
         calls.add("register-title")
         check(destination === events)
         return AutoCloseable { calls.add("remove-title") }
     }
 
     fun navigate(url: String?) {
-        navigationFailure?.let { failure -> throw failure }
+        navigationFailure?.let { t -> throw t }
         calls.add("navigate")
         navigatedUrls.add(url)
         navigationEvents.forEach(::emit)

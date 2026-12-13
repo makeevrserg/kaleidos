@@ -1,6 +1,6 @@
 package com.makeevrserg.kaleidos.preview.api.feature.component
 
-import com.makeevrserg.kaleidos.core.coroutine.api.CoroutineFeature
+import com.makeevrserg.kaleidos.core.coroutine.feature.CoroutineFeature
 import com.makeevrserg.kaleidos.host.api.api.PreviewHostLocator
 import com.makeevrserg.kaleidos.host.api.model.PreviewHostResolution
 import com.makeevrserg.kaleidos.preview.api.feature.api.PreviewStore

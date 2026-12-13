@@ -45,7 +45,7 @@ internal class LaunchDevServerUseCase(
     private val healthCheck: DevServerHealthCheck,
     private val originResolver: DevServerOriginResolver,
     private val portListenerLookup: PortListenerLookup,
-    private val announcedBaseUrlParser: () -> AnnouncedBaseUrlParser,
+    private val announcedBaseUrlParser: AnnouncedBaseUrlParser,
     private val log: DevServerLog,
     private val startupTimeout: Duration,
     private val pollInterval: Duration
@@ -61,7 +61,7 @@ internal class LaunchDevServerUseCase(
         signals: DevServerRunSignals
     ): Job {
         return launch {
-            val parser = announcedBaseUrlParser.invoke()
+            val parser = announcedBaseUrlParser.start()
             gradleTaskRunner.run(config, host.devServerRunName()).collect { event ->
                 when (event) {
                     GradleRunEvent.Started -> Unit
@@ -73,15 +73,6 @@ internal class LaunchDevServerUseCase(
                 }
             }
         }
-    }
-
-    /**
-     * The detached server goes first: stopping it needs nothing from the IDE, while the run may already
-     * have been destroyed by the platform when the project is closing.
-     */
-    private suspend fun stopRun(host: PreviewHost) {
-        if (host.kind.isServerDetached) detachedServerStopper.stop(host)
-        gradleTaskRunner.stop(host.devServerRunName())
     }
 
     private fun listenerDescription(listener: PortListener): String {
@@ -97,7 +88,8 @@ internal class LaunchDevServerUseCase(
     private suspend fun foreignOriginReason(host: PreviewHost, baseUrl: String): String {
         val address = "Another program is already listening at $baseUrl, where the dev server of " +
             "${host.displayName} would answer."
-        val listener = localhostPort(baseUrl)?.let { port -> portListenerLookup.find(port) }
+        val listener = localhostPort(baseUrl)
+            ?.let { port -> portListenerLookup.find(port) }
             ?: return "$address Stop it, or give the module a port of its own."
         return listOf(
             address,
@@ -128,19 +120,6 @@ internal class LaunchDevServerUseCase(
     /** The origin the run announced or, before the announcement, the one expected for the module. */
     private suspend fun candidateBaseUrl(run: DevServerRunSignals, expectedBaseUrl: String?): String? {
         return if (run.announcedBaseUrl.isCompleted) run.announcedBaseUrl.await() else expectedBaseUrl
-    }
-
-    /** Polls until the server answers. Null when the run exits or the startup timeout passes first. */
-    private suspend fun awaitAlive(run: DevServerRunSignals, expectedBaseUrl: String?): String? {
-        return withTimeoutOrNull(startupTimeout) {
-            var aliveBaseUrl: String? = null
-            while (aliveBaseUrl == null && !run.exit.isCompleted) {
-                val candidate = candidateBaseUrl(run, expectedBaseUrl)
-                val isAlive = candidate != null && healthCheck.isAlive(candidate)
-                if (isAlive) aliveBaseUrl = candidate else delay(pollInterval)
-            }
-            aliveBaseUrl
-        }
     }
 
     /**
@@ -176,7 +155,15 @@ internal class LaunchDevServerUseCase(
         expectedBaseUrl: String?,
         config: DevServerLaunchConfig
     ) {
-        val aliveBaseUrl = awaitAlive(run, expectedBaseUrl)
+        val aliveBaseUrl = withTimeoutOrNull(startupTimeout) {
+            var resolvedBaseUrl: String? = null
+            while (resolvedBaseUrl == null && !run.exit.isCompleted) {
+                val candidate = candidateBaseUrl(run, expectedBaseUrl)
+                val isAlive = candidate != null && healthCheck.isAlive(candidate)
+                if (isAlive) resolvedBaseUrl = candidate else delay(pollInterval)
+            }
+            resolvedBaseUrl
+        }
         when {
             aliveBaseUrl != null -> send(DevServerState.Running(host, aliveBaseUrl))
             !run.exit.isCompleted -> send(
@@ -212,10 +199,7 @@ internal class LaunchDevServerUseCase(
         if (!hasFreeOrigin) return
         val config = DevServerLaunchConfig.forHost(host, options)
         val expectedBaseUrl = originResolver.expected(host, options)
-        val run = DevServerRunSignals(
-            announcedBaseUrl = CompletableDeferred(),
-            exit = CompletableDeferred()
-        )
+        val run = DevServerRunSignals(announcedBaseUrl = CompletableDeferred(), exit = CompletableDeferred())
         log.record(DevServerLogEvent.RunStarted(config))
         observeRun(
             host,
@@ -232,7 +216,12 @@ internal class LaunchDevServerUseCase(
             )
             isRunOwned = false
         } finally {
-            if (isRunOwned) withContext(NonCancellable) { stopRun(host) }
+            if (isRunOwned) {
+                withContext(NonCancellable) {
+                    if (host.kind.isServerDetached) detachedServerStopper.stop(host)
+                    gradleTaskRunner.stop(host.devServerRunName())
+                }
+            }
         }
     }
 

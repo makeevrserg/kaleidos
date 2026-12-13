@@ -24,6 +24,8 @@ internal class DefaultAnnouncedBaseUrlParser(
         return baseUrl
     }
 
+    override fun start(): AnnouncedBaseUrlParser = DefaultAnnouncedBaseUrlParser(urlDetector)
+
     private companion object {
         const val LINE_BREAK = "\n"
     }

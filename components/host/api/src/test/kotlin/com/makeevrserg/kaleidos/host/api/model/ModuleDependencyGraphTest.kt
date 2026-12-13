@@ -19,12 +19,7 @@ class ModuleDependencyGraphTest {
 
     @Test
     fun GIVEN_transitive_dependency_WHEN_depends_on_THEN_true() {
-        val graph = ModuleDependencyGraph(
-            mapOf(
-                "/app" to setOf("/feature"),
-                "/feature" to setOf("/lib")
-            )
-        )
+        val graph = ModuleDependencyGraph(mapOf("/app" to setOf("/feature"), "/feature" to setOf("/lib")))
 
         assertTrue(graph.dependsOn(dependent = "/app", dependency = "/lib"))
     }
@@ -52,12 +47,7 @@ class ModuleDependencyGraphTest {
 
     @Test
     fun GIVEN_cycle_WHEN_dependency_is_not_reachable_THEN_terminates_with_false() {
-        val graph = ModuleDependencyGraph(
-            mapOf(
-                "/a" to setOf("/b"),
-                "/b" to setOf("/a")
-            )
-        )
+        val graph = ModuleDependencyGraph(mapOf("/a" to setOf("/b"), "/b" to setOf("/a")))
 
         assertFalse(graph.dependsOn(dependent = "/a", dependency = "/c"))
     }

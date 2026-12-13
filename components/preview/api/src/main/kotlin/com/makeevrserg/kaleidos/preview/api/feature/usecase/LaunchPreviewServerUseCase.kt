@@ -27,8 +27,8 @@ internal class LaunchPreviewServerUseCase(
                     devServerPort = installation.devServerPort
                 )
             },
-            onFailure = { error ->
-                previewNotifier.error("Could not generate the preview page: ${error.message ?: error}")
+            onFailure = { t ->
+                previewNotifier.error("Could not generate the preview page: ${t.message ?: t}")
                 null
             }
         )

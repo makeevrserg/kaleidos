@@ -19,12 +19,7 @@ private fun HarnessPlan.hostFiles(): List<GeneratedFile> {
 internal fun HarnessPlan.generateHarnessSources(): List<GeneratedModuleSources> {
     val registryOnlyModules = modules
         .filterNot { module -> module.directory == host.directory }
-        .map { module ->
-            GeneratedModuleSources(
-                moduleDirectory = module.directory,
-                files = module.moduleFiles()
-            )
-        }
+        .map { module -> GeneratedModuleSources(moduleDirectory = module.directory, files = module.moduleFiles()) }
     val host = GeneratedModuleSources(moduleDirectory = host.directory, files = hostFiles())
     return registryOnlyModules + host
 }

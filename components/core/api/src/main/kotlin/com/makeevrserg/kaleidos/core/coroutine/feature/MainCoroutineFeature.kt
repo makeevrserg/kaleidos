@@ -1,6 +1,5 @@
-package com.makeevrserg.kaleidos.core.coroutine.memory
+package com.makeevrserg.kaleidos.core.coroutine.feature
 
-import com.makeevrserg.kaleidos.core.coroutine.api.CoroutineFeature
 import com.makeevrserg.kaleidos.core.coroutine.model.PreviewDispatchers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

@@ -3,7 +3,7 @@
 
 package com.makeevrserg.kaleidos.preview.api.feature.component
 
-import com.makeevrserg.kaleidos.core.coroutine.memory.TestCoroutineFeature
+import com.makeevrserg.kaleidos.core.coroutine.feature.TestCoroutineFeature
 import com.makeevrserg.kaleidos.harness.api.fake.FakePreviewHarness
 import com.makeevrserg.kaleidos.host.api.fake.FakePreviewHostLocator
 import com.makeevrserg.kaleidos.host.api.model.PreviewHost
@@ -80,10 +80,7 @@ class PreviewFeatureTest {
             toolWindowPresenter = toolWindowPresenter,
             previewNotifier = notifier,
             reducer = PreviewStateReducer(
-                clock = Clock.fixed(
-                    Instant.parse("2026-09-06T10:00:00Z").toJavaInstant(),
-                    ZoneOffset.UTC
-                )
+                clock = Clock.fixed(Instant.parse("2026-09-06T10:00:00Z").toJavaInstant(), ZoneOffset.UTC)
             ),
             coroutineFeature = TestCoroutineFeature(backgroundScope)
         )
@@ -352,10 +349,7 @@ class PreviewFeatureTest {
             devServerController.mutableState.value = running
             runCurrent()
 
-            assertEquals(
-                "http://localhost:8085/kaleidos.html?preview=app.CardPreview",
-                feature.state.value.previewUrl
-            )
+            assertEquals("http://localhost:8085/kaleidos.html?preview=app.CardPreview", feature.state.value.previewUrl)
             assertEquals(running, feature.state.value.serverState)
         }
     }

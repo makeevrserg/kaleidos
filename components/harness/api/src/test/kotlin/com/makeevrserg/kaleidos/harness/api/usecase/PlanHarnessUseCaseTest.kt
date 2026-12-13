@@ -137,10 +137,7 @@ class PlanHarnessUseCaseTest {
 
             val plan = planner(source).invoke(webpackHost, structureOf(":components:ui"))
 
-            assertEquals(
-                listOf("com.example.CardPreview"),
-                plan.modules.single().previews.map(HarnessPreview::fqn)
-            )
+            assertEquals(listOf("com.example.CardPreview"), plan.modules.single().previews.map(HarnessPreview::fqn))
         }
     }
 

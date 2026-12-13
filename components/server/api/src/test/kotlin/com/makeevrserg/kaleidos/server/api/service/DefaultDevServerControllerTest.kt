@@ -2,7 +2,7 @@
 
 package com.makeevrserg.kaleidos.server.api.service
 
-import com.makeevrserg.kaleidos.core.coroutine.memory.TestCoroutineFeature
+import com.makeevrserg.kaleidos.core.coroutine.feature.TestCoroutineFeature
 import com.makeevrserg.kaleidos.host.api.model.DevServerKind
 import com.makeevrserg.kaleidos.host.api.model.PreviewHost
 import com.makeevrserg.kaleidos.server.api.api.DevServerController
@@ -83,7 +83,7 @@ class DefaultDevServerControllerTest {
                 healthCheck = healthCheck,
                 originResolver = originResolver,
                 portListenerLookup = portListenerLookup,
-                announcedBaseUrlParser = { DefaultAnnouncedBaseUrlParser(DevServerUrlDetector()) },
+                announcedBaseUrlParser = DefaultAnnouncedBaseUrlParser(DevServerUrlDetector()),
                 log = DefaultDevServerLog(capacity = LOG_CAPACITY),
                 startupTimeout = STARTUP_TIMEOUT,
                 pollInterval = POLL_INTERVAL

@@ -27,16 +27,16 @@ internal fun Flow<String?>.observeBrowserPages(
         val events = Channel<BrowserPageEvent>(Channel.UNLIMITED)
         val loadRegistration = try {
             registerLoadHandler.invoke(events)
-        } catch (exception: Exception) {
+        } catch (t: Exception) {
             events.close()
-            throw exception
+            throw t
         }
         val titleRegistration = try {
             registerTitleHandler.invoke(events)
-        } catch (exception: Exception) {
+        } catch (t: Exception) {
             events.close()
             loadRegistration.close()
-            throw exception
+            throw t
         }
         launch {
             observePageEvents(

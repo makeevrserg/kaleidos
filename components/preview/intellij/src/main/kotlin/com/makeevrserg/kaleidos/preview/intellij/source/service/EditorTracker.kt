@@ -13,6 +13,7 @@ import com.makeevrserg.kaleidos.preview.api.feature.model.PreviewScan
 import com.makeevrserg.kaleidos.preview.api.feature.model.PreviewTarget
 import com.makeevrserg.kaleidos.preview.api.source.api.ScanScheduler
 import com.makeevrserg.kaleidos.preview.api.source.api.SelectedFileScanner
+import com.makeevrserg.kaleidos.preview.intellij.source.api.PreviewTracker
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -35,7 +36,7 @@ internal class EditorTracker(
     private val scanScheduler: ScanScheduler,
     private val contract: PreviewStore,
     private val mainContext: CoroutineContext
-) {
+) : PreviewTracker {
 
     private fun targetOf(file: VirtualFile, scan: PreviewScan): PreviewTarget {
         return PreviewTarget(
@@ -50,27 +51,6 @@ internal class EditorTracker(
     private suspend fun scan(file: VirtualFile): PreviewTarget {
         return readAction {
             targetOf(file, fileScanner.scan(file.path))
-        }
-    }
-
-    /**
-     * The selected file, current one first. Subscribing and reading the selection happen together on
-     * the UI thread, so no selection change can slip in between and be overwritten by a stale snapshot.
-     */
-    private fun selectedFiles(): Flow<VirtualFile?> {
-        return callbackFlow {
-            val listener = object : FileEditorManagerListener {
-                override fun selectionChanged(event: FileEditorManagerEvent) {
-                    trySend(event.newFile)
-                }
-            }
-            val subscription = Disposer.newDisposable("Kaleidos editor selection")
-            withContext(mainContext) {
-                projectDependencies.messageBus.connect(subscription)
-                    .subscribe(FileEditorManagerListener.FILE_EDITOR_MANAGER, listener)
-                trySend(projectDependencies.fileEditorManager.selectedFiles.firstOrNull())
-            }
-            awaitClose { Disposer.dispose(subscription) }
         }
     }
 
@@ -89,8 +69,22 @@ internal class EditorTracker(
     }
 
     /** Follows the editor until cancelled. Must run off the event dispatch thread: scans take a read action. */
-    suspend fun track() {
-        scanScheduler.scanRequests(selectedFiles(), editedFiles())
+    override suspend fun track() {
+        val selectedFiles = callbackFlow {
+            val listener = object : FileEditorManagerListener {
+                override fun selectionChanged(event: FileEditorManagerEvent) {
+                    trySend(event.newFile)
+                }
+            }
+            val subscription = Disposer.newDisposable("Kaleidos editor selection")
+            withContext(mainContext) {
+                projectDependencies.messageBus.connect(subscription)
+                    .subscribe(FileEditorManagerListener.FILE_EDITOR_MANAGER, listener)
+                trySend(projectDependencies.fileEditorManager.selectedFiles.firstOrNull())
+            }
+            awaitClose { Disposer.dispose(subscription) }
+        }
+        scanScheduler.scanRequests(selectedFiles, editedFiles())
             .transformLatest { request ->
                 val file = request.file
                 if (file == null) {

@@ -27,7 +27,8 @@ internal class DefaultKobwebConfReader(private val ioContext: CoroutineContext) 
             runCatching { Files.readString(conf) }
                 .propagateCancellationException()
                 .map(::parsePort)
-                .getOrNull() ?: DEFAULT_PORT
+                .getOrNull()
+                ?: DEFAULT_PORT
         }
     }
 

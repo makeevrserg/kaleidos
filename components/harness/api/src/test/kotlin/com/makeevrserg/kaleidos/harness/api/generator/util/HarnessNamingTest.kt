@@ -12,10 +12,7 @@ class HarnessNamingTest {
 
     @Test
     fun GIVEN_gradle_path_with_dashes_WHEN_registry_package_THEN_it_is_a_valid_package() {
-        assertEquals(
-            "kaleidos.generated.m_components_lib_kobweb_ui",
-            registryPackage(":components:lib-kobweb:ui")
-        )
+        assertEquals("kaleidos.generated.m_components_lib_kobweb_ui", registryPackage(":components:lib-kobweb:ui"))
     }
 
     @Test
@@ -82,9 +79,6 @@ class HarnessNamingTest {
 
     @Test
     fun GIVEN_source_path_WHEN_copy_path_THEN_it_lies_under_the_directory_of_copies() {
-        assertEquals(
-            "kotlin/kaleidos/sources/com/example/Card.kt",
-            privatePreviewFileCopyPath("com/example/Card.kt")
-        )
+        assertEquals("kotlin/kaleidos/sources/com/example/Card.kt", privatePreviewFileCopyPath("com/example/Card.kt"))
     }
 }

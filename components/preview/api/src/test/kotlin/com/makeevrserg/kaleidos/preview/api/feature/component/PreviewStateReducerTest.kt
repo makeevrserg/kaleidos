@@ -30,9 +30,7 @@ import kotlin.time.toJavaInstant
 class PreviewStateReducerTest {
     private val now: Instant = Instant.parse("2026-09-06T10:00:00Z")
 
-    private val reducer = PreviewStateReducer(
-        clock = Clock.fixed(now.toJavaInstant(), ZoneOffset.UTC)
-    )
+    private val reducer = PreviewStateReducer(clock = Clock.fixed(now.toJavaInstant(), ZoneOffset.UTC))
 
     /** A file with a found host whose server is running: the state in which a page is shown. */
     private fun servedState(): PreviewState {
@@ -157,10 +155,7 @@ class PreviewStateReducerTest {
         val state = reducer.focus(servedState(), previewFunction("CardPreview"))
 
         assertEquals("app.CardPreview", state.target?.focusedFqn)
-        assertEquals(
-            "http://localhost:8085/kaleidos.html?preview=app.CardPreview#app.CardPreview",
-            state.previewUrl
-        )
+        assertEquals("http://localhost:8085/kaleidos.html?preview=app.CardPreview#app.CardPreview", state.previewUrl)
     }
 
     @Test

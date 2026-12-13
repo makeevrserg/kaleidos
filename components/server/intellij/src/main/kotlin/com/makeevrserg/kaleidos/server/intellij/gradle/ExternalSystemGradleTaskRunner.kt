@@ -33,22 +33,8 @@ import kotlin.coroutines.CoroutineContext
 internal class ExternalSystemGradleTaskRunner(
     private val projectDependencies: ProjectDependencies,
     private val mainContext: CoroutineContext,
-    private val backgroundContext: CoroutineContext,
-    private val runOutputForwarder: (String, (String) -> Unit) -> RunOutputForwarder
+    private val backgroundContext: CoroutineContext
 ) : GradleTaskRunner {
-
-    private fun createSettings(
-        config: DevServerLaunchConfig,
-        executionName: String
-    ): ExternalSystemTaskExecutionSettings {
-        val settings = ExternalSystemTaskExecutionSettings()
-        settings.externalProjectPath = config.rootProjectPath
-        settings.taskNames = listOf(config.qualifiedTaskName)
-        settings.scriptParameters = config.scriptParameters
-        settings.externalSystemIdString = GradleConstants.SYSTEM_ID.id
-        settings.executionName = executionName
-        return settings
-    }
 
     /** The outcome ends the flow: nothing is reported after the task has finished. */
     private fun ProducerScope<GradleRunEvent>.createTaskCallback(executionName: String): TaskCallback {
@@ -67,13 +53,6 @@ internal class ExternalSystemGradleTaskRunner(
         }
     }
 
-    private fun findRunningHandlers(executionName: String): List<ProcessHandler> {
-        return projectDependencies.runContentManager.allDescriptors
-            .filter { descriptor -> descriptor.displayName?.contains(executionName) == true }
-            .mapNotNull(RunContentDescriptor::getProcessHandler)
-            .filterNot(ProcessHandler::isProcessTerminated)
-    }
-
     /**
      * The process handler of a run only exists once the platform has started it, so the output is
      * captured through the execution topic. Subscription and listener are released together when the
@@ -81,14 +60,21 @@ internal class ExternalSystemGradleTaskRunner(
      */
     override fun run(config: DevServerLaunchConfig, executionName: String): Flow<GradleRunEvent> {
         return callbackFlow {
-            val forwarder = runOutputForwarder.invoke(executionName) { text -> trySend(GradleRunEvent.Output(text)) }
+            val forwarder = RunOutputForwarder(executionName) { text -> trySend(GradleRunEvent.Output(text)) }
             val subscription = Disposer.newDisposable("Kaleidos run output")
             try {
                 projectDependencies.messageBus.connect(subscription)
                     .subscribe(ExecutionManager.EXECUTION_TOPIC, forwarder)
+                val settings = ExternalSystemTaskExecutionSettings().apply {
+                    externalProjectPath = config.rootProjectPath
+                    taskNames = listOf(config.qualifiedTaskName)
+                    scriptParameters = config.scriptParameters
+                    externalSystemIdString = GradleConstants.SYSTEM_ID.id
+                    this.executionName = executionName
+                }
                 withContext(mainContext) {
                     ExternalSystemUtil.runTask(
-                        createSettings(config, executionName),
+                        settings,
                         DefaultRunExecutor.EXECUTOR_ID,
                         projectDependencies.project,
                         GradleConstants.SYSTEM_ID,
@@ -112,7 +98,12 @@ internal class ExternalSystemGradleTaskRunner(
             LOG.info("Not stopping '$executionName': the project is disposed and its runs are already gone")
             return
         }
-        val handlers = withContext(mainContext) { findRunningHandlers(executionName) }
+        val handlers = withContext(mainContext) {
+            projectDependencies.runContentManager.allDescriptors
+                .filter { descriptor -> descriptor.displayName?.contains(executionName) == true }
+                .mapNotNull(RunContentDescriptor::getProcessHandler)
+                .filterNot(ProcessHandler::isProcessTerminated)
+        }
         LOG.info("Stopping '$executionName': ${handlers.size} running process(es)")
         withContext(backgroundContext) {
             handlers.forEach(ProcessHandler::destroyProcess)

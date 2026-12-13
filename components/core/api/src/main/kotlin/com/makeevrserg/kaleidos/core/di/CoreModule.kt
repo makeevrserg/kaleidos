@@ -1,8 +1,8 @@
 package com.makeevrserg.kaleidos.core.di
 
-import com.makeevrserg.kaleidos.core.coroutine.api.CoroutineFeature
-import com.makeevrserg.kaleidos.core.coroutine.memory.BackgroundCoroutineFeature
-import com.makeevrserg.kaleidos.core.coroutine.memory.MainCoroutineFeature
+import com.makeevrserg.kaleidos.core.coroutine.feature.BackgroundCoroutineFeature
+import com.makeevrserg.kaleidos.core.coroutine.feature.CoroutineFeature
+import com.makeevrserg.kaleidos.core.coroutine.feature.MainCoroutineFeature
 import com.makeevrserg.kaleidos.core.coroutine.model.PreviewDispatchers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

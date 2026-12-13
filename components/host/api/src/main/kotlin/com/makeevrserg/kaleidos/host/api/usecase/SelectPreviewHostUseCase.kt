@@ -52,21 +52,6 @@ class SelectPreviewHostUseCase {
         )
     }
 
-    /**
-     * Applications that can show the file: the module itself when it can serve a page, and every module
-     * that depends on it. A Kobweb library is served by Kobweb applications only.
-     */
-    private fun servingCandidates(
-        fileModule: GradleProject,
-        structure: PreviewProjectStructure
-    ): List<HostCandidate> {
-        val isKobwebLibrary = GradleModuleKind.detect(fileModule.taskNames) == GradleModuleKind.KOBWEB_LIBRARY
-        return structure.modules
-            .mapNotNull(::toCandidate)
-            .filter { candidate -> !isKobwebLibrary || candidate.kind == DevServerKind.KOBWEB }
-            .filter { candidate -> structure.reaches(candidate.module.directory, fileModule.directory) }
-    }
-
     private fun noCandidateReason(fileModule: GradleProject): String {
         val isKobwebLibrary = GradleModuleKind.detect(fileModule.taskNames) == GradleModuleKind.KOBWEB_LIBRARY
         if (isKobwebLibrary) {
@@ -82,7 +67,11 @@ class SelectPreviewHostUseCase {
         if (!structure.isImported) return PreviewHostResolution.NotFound(GRADLE_NOT_IMPORTED)
         val fileModule = structure.modules.firstOrNull { module -> module.directory == fileModuleDirectory }
             ?: return PreviewHostResolution.NotFound(GRADLE_NOT_IMPORTED)
-        val candidate = servingCandidates(fileModule, structure)
+        val isKobwebLibrary = GradleModuleKind.detect(fileModule.taskNames) == GradleModuleKind.KOBWEB_LIBRARY
+        val candidate = structure.modules
+            .mapNotNull(::toCandidate)
+            .filter { candidate -> !isKobwebLibrary || candidate.kind == DevServerKind.KOBWEB }
+            .filter { candidate -> structure.reaches(candidate.module.directory, fileModule.directory) }
             .preferOwnModule(fileModuleDirectory)
             .preferPreviewModules()
             .firstStable()
