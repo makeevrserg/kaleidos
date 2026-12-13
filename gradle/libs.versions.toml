@@ -1,6 +1,6 @@
 [versions]
 # Kotlin
-kotlin-version = "2.4.21" # https://github.com/JetBrains/kotlin
+kotlin-version = "2.5.0" # https://github.com/JetBrains/kotlin
 # Match the kotlinx-coroutines version bundled with the target IntelliJ Platform (1.10.2-intellij-1)
 kotlinx-coroutines = "1.10.2" # https://github.com/Kotlin/kotlinx.coroutines
 # IntelliJ Platform
