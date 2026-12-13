@@ -15,9 +15,9 @@ internal class SocketFreePortAllocator(private val ports: IntRange) : FreePortAl
 
     private fun isFree(port: Int): Boolean = runCatching { ServerSocket(port).use { } }.isSuccess
 
-    private fun anyPort(): Int = ServerSocket(0).use(ServerSocket::getLocalPort)
-
     override fun allocate(key: String): Int {
-        return allocated.computeIfAbsent(key) { ports.firstOrNull(::isFree) ?: anyPort() }
+        return allocated.computeIfAbsent(key) {
+            ports.firstOrNull(::isFree) ?: ServerSocket(0).use(ServerSocket::getLocalPort)
+        }
     }
 }

@@ -29,21 +29,9 @@ class DonationCatalog {
             linkText = "Star the repository",
             url = "https://github.com/makeevrserg/kaleidos"
         ),
-        DonationOption.Address(
-            title = "USDT (Polygon)",
-            address = "0x3955abc6f5396e57b11a05b96f988bc60708c9b0"
-        ),
-        DonationOption.Address(
-            title = "USDT (TRC20)",
-            address = "TLYf28vZeuuHcEJMHSZtuYEzQ2DjNvNE3W"
-        ),
-        DonationOption.Address(
-            title = "USDT (Solana)",
-            address = "6sYK6Nss8cjLeeTp6u3t63JG4f1hFf8sDQ7nVtMNoyps"
-        ),
-        DonationOption.Address(
-            title = "TON",
-            address = "UQDfywxsnHI1ko_uqBYKED3RoMzoVm3mnxuS_-JVQc4mSSJt"
-        )
+        DonationOption.Address(title = "USDT (Polygon)", address = "0x3955abc6f5396e57b11a05b96f988bc60708c9b0"),
+        DonationOption.Address(title = "USDT (TRC20)", address = "TLYf28vZeuuHcEJMHSZtuYEzQ2DjNvNE3W"),
+        DonationOption.Address(title = "USDT (Solana)", address = "6sYK6Nss8cjLeeTp6u3t63JG4f1hFf8sDQ7nVtMNoyps"),
+        DonationOption.Address(title = "TON", address = "UQDfywxsnHI1ko_uqBYKED3RoMzoVm3mnxuS_-JVQc4mSSJt")
     )
 }

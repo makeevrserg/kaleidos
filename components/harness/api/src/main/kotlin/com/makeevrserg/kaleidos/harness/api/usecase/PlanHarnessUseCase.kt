@@ -40,25 +40,9 @@ internal class PlanHarnessUseCase(
         )
     }
 
-    private fun previewModules(
-        host: HarnessHostPlan,
-        structure: PreviewProjectStructure,
-        previews: List<ModulePreviews>
-    ): List<PreviewModulePlan> {
-        return previews
-            .filter { modulePreviews -> structure.reaches(host.directory, modulePreviews.moduleDirectory) }
-            .mapNotNull { modulePreviews ->
-                structure.gradlePathOf(modulePreviews.moduleDirectory)?.let { gradlePath ->
-                    modulePreviews.toModulePlan(gradlePath, host.excludedSourcePathsIn(modulePreviews.moduleDirectory))
-                }
-            }
-            .filter { module -> module.previews.isNotEmpty() }
-            .sortedBy(PreviewModulePlan::gradlePath)
-    }
-
-    private suspend fun hostPlan(host: PreviewHost): HarnessHostPlan {
+    suspend operator fun invoke(host: PreviewHost, structure: PreviewProjectStructure): HarnessPlan {
         val isWebpack = host.kind == DevServerKind.WEBPACK
-        return HarnessHostPlan(
+        val hostPlan = HarnessHostPlan(
             gradlePath = host.gradlePath,
             directory = host.directory,
             rootProjectPath = host.rootProjectPath,
@@ -70,17 +54,18 @@ internal class PlanHarnessUseCase(
                 emptyList()
             }
         )
-    }
-
-    suspend operator fun invoke(host: PreviewHost, structure: PreviewProjectStructure): HarnessPlan {
-        val hostPlan = hostPlan(host)
-        return HarnessPlan(
-            host = hostPlan,
-            modules = previewModules(
-                hostPlan,
-                structure,
-                projectPreviewSource.previews()
-            )
-        )
+        val modules = projectPreviewSource.previews()
+            .filter { modulePreviews -> structure.reaches(hostPlan.directory, modulePreviews.moduleDirectory) }
+            .mapNotNull { modulePreviews ->
+                structure.gradlePathOf(modulePreviews.moduleDirectory)?.let { gradlePath ->
+                    modulePreviews.toModulePlan(
+                        gradlePath,
+                        hostPlan.excludedSourcePathsIn(modulePreviews.moduleDirectory)
+                    )
+                }
+            }
+            .filter { module -> module.previews.isNotEmpty() }
+            .sortedBy(PreviewModulePlan::gradlePath)
+        return HarnessPlan(host = hostPlan, modules = modules)
     }
 }

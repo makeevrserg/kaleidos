@@ -98,24 +98,20 @@ internal class PreviewStateReducer(private val clock: Clock) {
         return state.copy(sourceState = SourceState.Changed(changedFileName, clock.instant().toKotlinInstant()))
     }
 
-    /**
-     * The first load of a page says nothing about freshness; a later one does, whether it follows an
-     * edit in the IDE or a change made on disk that the IDE never reported.
-     */
-    private fun markPageShown(state: PreviewState): PreviewState {
-        val isReload = state.pageState is PageState.Shown
-        val isFresh = state.sourceState is SourceState.UpToDate && !isReload
-        return state.copy(
-            pageState = PageState.Shown,
-            sourceState = if (isFresh) state.sourceState else SourceState.Reloaded(clock.instant().toKotlinInstant())
-        )
-    }
-
     /** A load of a page nobody asked for, from a browser that still held one, says nothing. */
     fun markPageLoad(state: PreviewState, load: PageLoad): PreviewState {
         if (state.previewUrl == null) return state
         return when (load) {
-            PageLoad.Succeeded -> markPageShown(state)
+            PageLoad.Succeeded -> {
+                val isReload = state.pageState is PageState.Shown
+                val isFresh = state.sourceState is SourceState.UpToDate && !isReload
+                val nextSourceState = if (isFresh) {
+                    state.sourceState
+                } else {
+                    SourceState.Reloaded(clock.instant().toKotlinInstant())
+                }
+                state.copy(pageState = PageState.Shown, sourceState = nextSourceState)
+            }
             PageLoad.Foreign -> state.copy(pageState = PageState.Foreign)
             is PageLoad.Failed -> state.copy(pageState = PageState.Failed(load.reason))
         }

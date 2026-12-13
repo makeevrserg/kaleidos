@@ -56,10 +56,7 @@ internal fun PreviewStatusBar(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        DonationLinkComposable(
-            text = donationText,
-            onClick = onDonateClick
-        )
+        DonationLinkComposable(text = donationText, onClick = onDonateClick)
     }
 }
 

@@ -31,22 +31,10 @@ rootProject.name = "kaleidos"
 
 include(":plugin")
 // Components. `api` modules are plain Kotlin without the IntelliJ Platform; `intellij` modules hold the adapters.
-include(
-    ":components:core:api",
-    ":components:core:intellij",
-)
-include(
-    ":components:host:api",
-    ":components:host:intellij",
-)
-include(
-    ":components:server:api",
-    ":components:server:intellij",
-)
+include(":components:core:api", ":components:core:intellij")
+include(":components:host:api", ":components:host:intellij")
+include(":components:server:api", ":components:server:intellij")
 include(":components:harness:api")
-include(
-    ":components:preview:api",
-    ":components:preview:intellij",
-)
+include(":components:preview:api", ":components:preview:intellij")
 include(":components:psi")
 include(":components:ui")

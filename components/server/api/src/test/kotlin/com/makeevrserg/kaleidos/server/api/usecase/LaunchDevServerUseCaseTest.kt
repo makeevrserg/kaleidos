@@ -79,7 +79,7 @@ class LaunchDevServerUseCaseTest {
             healthCheck = healthCheck
         ),
         portListenerLookup = portListenerLookup,
-        announcedBaseUrlParser = { DefaultAnnouncedBaseUrlParser(DevServerUrlDetector()) },
+        announcedBaseUrlParser = DefaultAnnouncedBaseUrlParser(DevServerUrlDetector()),
         log = log,
         startupTimeout = STARTUP_TIMEOUT,
         pollInterval = POLL_INTERVAL

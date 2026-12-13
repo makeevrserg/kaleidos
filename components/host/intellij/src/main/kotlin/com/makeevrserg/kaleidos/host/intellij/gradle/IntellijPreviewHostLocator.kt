@@ -4,7 +4,6 @@ import com.intellij.openapi.application.readAction
 import com.makeevrserg.kaleidos.host.api.api.PreviewHostLocator
 import com.makeevrserg.kaleidos.host.api.api.PreviewProjectStructureReader
 import com.makeevrserg.kaleidos.host.api.model.PreviewHostResolution
-import com.makeevrserg.kaleidos.host.api.model.PreviewProjectStructure
 import com.makeevrserg.kaleidos.host.api.usecase.SelectPreviewHostUseCase
 import kotlinx.coroutines.withContext
 import java.nio.file.Path
@@ -23,24 +22,19 @@ internal class IntellijPreviewHostLocator(
     private val backgroundContext: CoroutineContext
 ) : PreviewHostLocator {
 
-    /**
-     * Until the first Gradle sync has populated the module model, every file looks like it belongs to
-     * no Gradle module; that case gets its own explanation.
-     */
-    private fun notFound(filePath: String, structure: PreviewProjectStructure): PreviewHostResolution {
-        val reason = if (!structure.isImported) {
-            SelectPreviewHostUseCase.GRADLE_NOT_IMPORTED
-        } else {
-            "${Path.of(filePath).fileName} is not part of a Gradle module"
-        }
-        return PreviewHostResolution.NotFound(reason)
-    }
-
     override suspend fun locate(filePath: String): PreviewHostResolution {
         val structure = structureReader.read()
         val fileModuleDirectory = withContext(backgroundContext) {
             readAction { graphReader.moduleDirectoryOf(filePath) }
-        } ?: return notFound(filePath, structure)
+        }
+        if (fileModuleDirectory == null) {
+            val reason = if (!structure.isImported) {
+                SelectPreviewHostUseCase.GRADLE_NOT_IMPORTED
+            } else {
+                "${Path.of(filePath).fileName} is not part of a Gradle module"
+            }
+            return PreviewHostResolution.NotFound(reason)
+        }
         return selector.invoke(fileModuleDirectory, structure)
     }
 }

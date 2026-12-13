@@ -5,9 +5,9 @@ import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.openapi.wm.ex.ToolWindowManagerListener
 import com.makeevrserg.kaleidos.core.di.ProjectDependencies
 import com.makeevrserg.kaleidos.preview.api.feature.api.PreviewStore
+import com.makeevrserg.kaleidos.preview.intellij.source.api.PreviewTracker
 import com.makeevrserg.kaleidos.preview.intellij.toolwindow.model.PreviewToolWindowIds
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
@@ -23,18 +23,14 @@ internal class ToolWindowVisibilityTracker(
     private val projectDependencies: ProjectDependencies,
     private val contract: PreviewStore,
     private val mainContext: CoroutineContext
-) {
+) : PreviewTracker {
     private fun isPreviewToolWindowVisible(): Boolean {
         return projectDependencies.toolWindowManager.getToolWindow(PreviewToolWindowIds.ID)?.isVisible == true
     }
 
-    /**
-     * Current visibility first, then every change the manager reports, including changes of other
-     * tool windows; the store ignores repeats. Subscribing and the first read happen together on the
-     * UI thread so no change is lost in between.
-     */
-    private fun visibility(): Flow<Boolean> {
-        return callbackFlow {
+    /** Reports visibility until cancelled. */
+    override suspend fun track() {
+        callbackFlow {
             val listener = object : ToolWindowManagerListener {
                 override fun stateChanged(toolWindowManager: ToolWindowManager) {
                     trySend(isPreviewToolWindowVisible())
@@ -43,16 +39,10 @@ internal class ToolWindowVisibilityTracker(
             val subscription = Disposer.newDisposable("Kaleidos tool window visibility")
             withContext(mainContext) {
                 projectDependencies.messageBus.connect(subscription)
-                    .subscribe(
-                        ToolWindowManagerListener.TOPIC,
-                        listener
-                    )
+                    .subscribe(ToolWindowManagerListener.TOPIC, listener)
                 trySend(isPreviewToolWindowVisible())
             }
             awaitClose { Disposer.dispose(subscription) }
-        }
+        }.collect(contract::onToolWindowVisibilityChanged)
     }
-
-    /** Reports visibility until cancelled. */
-    suspend fun track() = visibility().collect(contract::onToolWindowVisibilityChanged)
 }

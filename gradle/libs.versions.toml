@@ -1,7 +1,8 @@
 [versions]
 # Kotlin
 kotlin-version = "2.4.21" # https://github.com/JetBrains/kotlin
-kotlinx-coroutines = "1.11.0" # https://github.com/Kotlin/kotlinx.coroutines
+# Match the kotlinx-coroutines version bundled with the target IntelliJ Platform (1.10.2-intellij-1)
+kotlinx-coroutines = "1.10.2" # https://github.com/Kotlin/kotlinx.coroutines
 # IntelliJ Platform
 intellij-platform = "2.18.1" # https://github.com/JetBrains/intellij-platform-gradle-plugin
 # klibs

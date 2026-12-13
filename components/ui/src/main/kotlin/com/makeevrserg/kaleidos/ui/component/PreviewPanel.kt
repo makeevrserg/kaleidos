@@ -1,13 +1,13 @@
 package com.makeevrserg.kaleidos.ui.component
 
 import com.makeevrserg.kaleidos.preview.api.feature.api.PreviewStore
-import com.makeevrserg.kaleidos.preview.api.feature.model.PreviewState
 import com.makeevrserg.kaleidos.ui.browser.api.PreviewBrowser
 import com.makeevrserg.kaleidos.ui.composable.component.PreviewToolWindowContent
 import com.makeevrserg.kaleidos.ui.donation.api.DonationPresenter
 import com.makeevrserg.kaleidos.ui.donation.theme.DonationTexts
-import com.makeevrserg.kaleidos.ui.state.model.PreviewUiState
+import com.makeevrserg.kaleidos.ui.state.util.buildUiState
 import com.makeevrserg.kaleidos.ui.theme.PreviewMessageTexts
+import com.makeevrserg.kaleidos.ui.theme.PreviewStatusTexts
 import org.jetbrains.jewel.bridge.JewelComposePanel
 import javax.swing.JComponent
 
@@ -18,8 +18,8 @@ import javax.swing.JComponent
 class PreviewPanel(
     store: PreviewStore,
     private val browser: PreviewBrowser,
+    statusTexts: PreviewStatusTexts,
     messageTexts: PreviewMessageTexts,
-    buildUiState: (PreviewState) -> PreviewUiState,
     donationPresenter: DonationPresenter
 ) {
 
@@ -28,7 +28,7 @@ class PreviewPanel(
             store = store,
             browser = browser,
             messageTexts = messageTexts,
-            buildUiState = buildUiState,
+            buildUiState = { state -> state.buildUiState(statusTexts, messageTexts) },
             donationText = DonationTexts.footerLink,
             onDonateClick = donationPresenter::showDonation
         )

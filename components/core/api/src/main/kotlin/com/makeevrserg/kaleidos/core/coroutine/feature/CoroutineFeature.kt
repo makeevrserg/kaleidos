@@ -1,4 +1,4 @@
-package com.makeevrserg.kaleidos.core.coroutine.api
+package com.makeevrserg.kaleidos.core.coroutine.feature
 
 import kotlinx.coroutines.CoroutineScope
 

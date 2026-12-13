@@ -13,9 +13,7 @@ private const val PRIVATE_PREVIEW_WRAPPER_PREFIX = "KaleidosPreview_"
 private const val PRIVATE_PREVIEW_FILES_DIRECTORY = "kaleidos/sources"
 
 private fun moduleSegment(gradlePath: String): String {
-    val sanitized = gradlePath.map { character ->
-        if (character.isLetterOrDigit()) character.lowercaseChar() else '_'
-    }
+    val sanitized = gradlePath.map { character -> if (character.isLetterOrDigit()) character.lowercaseChar() else '_' }
     return MODULE_SEGMENT_PREFIX + sanitized.joinToString(separator = "")
 }
 

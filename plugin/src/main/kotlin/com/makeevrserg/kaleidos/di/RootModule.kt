@@ -31,15 +31,9 @@ internal class RootModule(
         clock = Clock.systemDefaultZone()
     )
 
-    val psiModule = PsiModule(
-        coreModule = coreModule,
-        intellijCoreModule = intellijCoreModule
-    )
+    val psiModule = PsiModule(coreModule = coreModule, intellijCoreModule = intellijCoreModule)
 
-    private val hostModule = HostModule(
-        coreModule = coreModule,
-        intellijCoreModule = intellijCoreModule
-    )
+    private val hostModule = HostModule(coreModule = coreModule, intellijCoreModule = intellijCoreModule)
 
     private val harnessModule = HarnessModule(
         coreModule = coreModule,

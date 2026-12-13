@@ -38,7 +38,8 @@ internal class DefaultKobwebServerStateReader(private val ioContext: CoroutineCo
             )
             val state = runCatching { Files.readString(stateFile) }
                 .propagateCancellationException()
-                .getOrNull() ?: return@withContext null
+                .getOrNull()
+                ?: return@withContext null
             runningServer(state)
         }
     }

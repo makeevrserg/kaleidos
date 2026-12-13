@@ -31,10 +31,7 @@ class PreviewMessageTexts {
     )
 
     fun scanning(fileName: String): PreviewMessage {
-        return PreviewMessage(
-            title = "Looking for previews",
-            description = "Reading $fileName…"
-        )
+        return PreviewMessage(title = "Looking for previews", description = "Reading $fileName…")
     }
 
     fun startingServer(host: PreviewHost): PreviewMessage {
@@ -78,10 +75,7 @@ class PreviewMessageTexts {
     }
 
     fun hostNotFound(host: PreviewHostResolution.NotFound): PreviewMessage {
-        return PreviewMessage(
-            title = "Nothing can render this preview",
-            description = host.reason
-        )
+        return PreviewMessage(title = "Nothing can render this preview", description = host.reason)
     }
 
     fun serverFailed(serverState: DevServerState.Failed): PreviewMessage {

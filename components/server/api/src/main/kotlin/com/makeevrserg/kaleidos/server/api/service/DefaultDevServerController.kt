@@ -1,6 +1,6 @@
 package com.makeevrserg.kaleidos.server.api.service
 
-import com.makeevrserg.kaleidos.core.coroutine.api.CoroutineFeature
+import com.makeevrserg.kaleidos.core.coroutine.feature.CoroutineFeature
 import com.makeevrserg.kaleidos.host.api.model.PreviewHost
 import com.makeevrserg.kaleidos.server.api.api.DevServerController
 import com.makeevrserg.kaleidos.server.api.api.DevServerHealthCheck
@@ -65,14 +65,6 @@ internal class DefaultDevServerController(
         }
     }
 
-    private suspend fun isAlreadyServing(current: DevServerState, host: PreviewHost): Boolean {
-        return when (current) {
-            is DevServerState.Starting -> current.host == host
-            is DevServerState.Running -> current.host == host && healthCheck.isAlive(current.baseUrl)
-            DevServerState.Stopped, is DevServerState.Failed -> false
-        }
-    }
-
     /**
      * A previous failure blocks automatic launches: a broken preview module would otherwise be relaunched
      * on every editor event, flooding the IDE with errors. Only explicit requests retry. Adoption is never
@@ -94,7 +86,12 @@ internal class DefaultDevServerController(
         retryAfterFailure: Boolean
     ) {
         val current = state.value
-        if (isAlreadyServing(current, host)) return
+        val isAlreadyServing = when (current) {
+            is DevServerState.Starting -> current.host == host
+            is DevServerState.Running -> current.host == host && healthCheck.isAlive(current.baseUrl)
+            DevServerState.Stopped, is DevServerState.Failed -> false
+        }
+        if (isAlreadyServing) return
         if (isLaunchBlocked(
                 current,
                 host,

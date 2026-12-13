@@ -179,10 +179,7 @@ class PreviewInitScriptTest {
         val content = plan(DevServerKind.KOBWEB).generatePreviewInitScript().content
 
         assertTrue(content.contains("':components:ui': ["), content)
-        assertTrue(
-            content.contains("kotlinSrcDir: '/project/components/ui/build/kaleidos/kotlin'"),
-            content
-        )
+        assertTrue(content.contains("kotlinSrcDir: '/project/components/ui/build/kaleidos/kotlin'"), content)
     }
 
     @Test
@@ -197,10 +194,7 @@ class PreviewInitScriptTest {
         val content = plan(DevServerKind.WEBPACK, listOf("com/example/Main.kt")).generatePreviewInitScript().content
 
         assertTrue(content.contains("devServerPort: 8301"), content)
-        assertTrue(
-            content.contains("resourcesSrcDir: '/project/instances/web-app/build/kaleidos/resources'"),
-            content
-        )
+        assertTrue(content.contains("resourcesSrcDir: '/project/instances/web-app/build/kaleidos/resources'"), content)
         assertTrue(content.contains("excludedSourcePaths: ['com/example/Main.kt']"), content)
     }
 

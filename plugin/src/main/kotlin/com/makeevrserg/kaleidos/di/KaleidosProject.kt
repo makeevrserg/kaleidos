@@ -13,10 +13,7 @@ import kotlinx.coroutines.CoroutineScope
  */
 @Service(Service.Level.PROJECT)
 internal class KaleidosProject(project: Project, coroutineScope: CoroutineScope) : Disposable {
-    val rootModule = RootModule(
-        project = project,
-        coroutineScope = coroutineScope
-    )
+    val rootModule = RootModule(project = project, coroutineScope = coroutineScope)
 
     override fun dispose() = rootModule.lifecycle.onDisable()
 

@@ -21,18 +21,15 @@ internal class KobwebServerStopper(
     private val stopTimeout: Duration
 ) : DetachedServerStopper {
 
-    private suspend fun awaitExit(process: ProcessHandle): Boolean {
-        return withTimeoutOrNull(stopTimeout) {
-            while (process.isAlive) delay(EXIT_POLL_INTERVAL)
-            true
-        } ?: false
-    }
-
     override suspend fun stop(host: PreviewHost) {
         return withContext(ioContext) {
             val process = stateReader.readRunning(host.directory)?.process ?: return@withContext
             process.destroy()
-            if (!awaitExit(process)) process.destroyForcibly()
+            val exited = withTimeoutOrNull(stopTimeout) {
+                while (process.isAlive) delay(EXIT_POLL_INTERVAL)
+                true
+            } ?: false
+            if (!exited) process.destroyForcibly()
         }
     }
 

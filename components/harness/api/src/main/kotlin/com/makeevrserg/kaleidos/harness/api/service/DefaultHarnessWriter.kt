@@ -34,17 +34,16 @@ internal class DefaultHarnessWriter(private val ioContext: CoroutineContext) : H
         file.writeText(content)
     }
 
-    private fun writeModule(sources: GeneratedModuleSources, root: Path) {
-        val planned = sources.files.associateBy { file -> root.resolve(file.relativePath).normalize() }
-        existingFiles(root)
-            .filterNot { file -> file in planned }
-            .forEach(Path::deleteIfExists)
-        planned.forEach { (file, source) -> write(file, source.content) }
-    }
-
     override suspend fun write(sources: List<GeneratedModuleSources>) {
         return withContext(ioContext) {
-            sources.forEach { module -> writeModule(module, harnessRoot(module.moduleDirectory)) }
+            sources.forEach { module ->
+                val root = harnessRoot(module.moduleDirectory)
+                val planned = module.files.associateBy { file -> root.resolve(file.relativePath).normalize() }
+                existingFiles(root)
+                    .filterNot { file -> file in planned }
+                    .forEach(Path::deleteIfExists)
+                planned.forEach { (file, source) -> write(file, source.content) }
+            }
         }
     }
 }

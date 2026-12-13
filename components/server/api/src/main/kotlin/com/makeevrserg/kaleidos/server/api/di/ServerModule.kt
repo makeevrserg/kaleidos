@@ -60,7 +60,7 @@ class ServerModule(
             healthCheck = healthCheck,
             originResolver = originResolver,
             portListenerLookup = portListenerLookup,
-            announcedBaseUrlParser = { DefaultAnnouncedBaseUrlParser(urlDetector) },
+            announcedBaseUrlParser = DefaultAnnouncedBaseUrlParser(urlDetector),
             log = devServerLog,
             startupTimeout = DEV_SERVER_STARTUP_TIMEOUT,
             pollInterval = DEV_SERVER_POLL_INTERVAL

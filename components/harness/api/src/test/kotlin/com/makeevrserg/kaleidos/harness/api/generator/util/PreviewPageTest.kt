@@ -43,7 +43,8 @@ class PreviewPageTest {
     }
 
     private fun pageContent(kind: DevServerKind, modules: List<PreviewModulePlan> = listOf(uiModule)): String {
-        return plan(kind, modules).generatePreviewPage()
+        return plan(kind, modules)
+            .generatePreviewPage()
             .first { file -> file.relativePath.endsWith("PreviewPage.kt") }
             .content
     }
@@ -64,7 +65,8 @@ class PreviewPageTest {
     fun GIVEN_kobweb_host_WHEN_create_THEN_the_page_is_reached_through_a_route() {
         assertEquals(listOf("PreviewPage.kt", "KaleidosRoute.kt"), fileNames(DevServerKind.KOBWEB))
 
-        val route = plan(DevServerKind.KOBWEB).generatePreviewPage()
+        val route = plan(DevServerKind.KOBWEB)
+            .generatePreviewPage()
             .first { file -> file.relativePath.endsWith("KaleidosRoute.kt") }
 
         assertTrue(route.content.contains("@Page(\"${KOBWEB_ROUTE}\")"), route.content)
@@ -72,14 +74,12 @@ class PreviewPageTest {
 
     @Test
     fun GIVEN_webpack_host_WHEN_create_THEN_the_document_loads_the_bundle_of_the_preview() {
-        val document = plan(DevServerKind.WEBPACK).generatePreviewPage()
+        val document = plan(DevServerKind.WEBPACK)
+            .generatePreviewPage()
             .first { file -> file.relativePath.endsWith(WEBPACK_FILE_NAME) }
 
         assertEquals("resources/${WEBPACK_FILE_NAME}", document.relativePath)
-        assertTrue(
-            document.content.contains("<script src=\"${WEBPACK_BUNDLE_NAME}\">"),
-            document.content
-        )
+        assertTrue(document.content.contains("<script src=\"${WEBPACK_BUNDLE_NAME}\">"), document.content)
     }
 
     @Test
@@ -90,10 +90,7 @@ class PreviewPageTest {
             content.contains("    if (fqn in kaleidos.generated.m_components_ui.PreviewRegistry.fqns) {"),
             content
         )
-        assertTrue(
-            content.contains("    kaleidos.generated.m_components_ui.PreviewRegistry.fqns"),
-            content
-        )
+        assertTrue(content.contains("    kaleidos.generated.m_components_ui.PreviewRegistry.fqns"), content)
     }
 
     /**

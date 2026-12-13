@@ -33,7 +33,8 @@ class DevServerConsole(
 
     private val collection: Job = coroutineScope.launch { log.events.collect(::show) }
 
-    private fun toolbar(consoleComponent: JComponent): JComponent {
+    private fun createComponent(): JComponent {
+        val consoleComponent = console.component
         val actions = DefaultActionGroup(console.createConsoleActions().toList())
         val toolbar = ActionManager.getInstance().createActionToolbar(
             TOOLBAR_PLACE,
@@ -41,14 +42,9 @@ class DevServerConsole(
             false
         )
         toolbar.targetComponent = consoleComponent
-        return toolbar.component
-    }
-
-    private fun createComponent(): JComponent {
-        val consoleComponent = console.component
         val panel = JPanel(BorderLayout())
         panel.add(consoleComponent, BorderLayout.CENTER)
-        panel.add(toolbar(consoleComponent), BorderLayout.WEST)
+        panel.add(toolbar.component, BorderLayout.WEST)
         return panel
     }
 

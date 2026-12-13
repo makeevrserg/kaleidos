@@ -7,7 +7,7 @@ import com.makeevrserg.kaleidos.harness.api.api.PreviewHarness
 import com.makeevrserg.kaleidos.host.api.api.PreviewHostLocator
 import com.makeevrserg.kaleidos.preview.api.feature.di.PreviewModule
 import com.makeevrserg.kaleidos.preview.api.source.api.SelectedFileScanner
-import com.makeevrserg.kaleidos.preview.intellij.feature.service.CoroutineLifecycle
+import com.makeevrserg.kaleidos.preview.intellij.feature.service.PreviewTrackersLifecycle
 import com.makeevrserg.kaleidos.preview.intellij.notification.service.IntellijPreviewNotifier
 import com.makeevrserg.kaleidos.preview.intellij.source.service.EditorTracker
 import com.makeevrserg.kaleidos.preview.intellij.source.service.SourceChangeTracker
@@ -15,8 +15,6 @@ import com.makeevrserg.kaleidos.preview.intellij.source.service.SourceSaveTracke
 import com.makeevrserg.kaleidos.preview.intellij.source.service.ToolWindowVisibilityTracker
 import com.makeevrserg.kaleidos.preview.intellij.toolwindow.component.IntellijPreviewToolWindowPresenter
 import com.makeevrserg.kaleidos.server.api.di.ServerModule
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.supervisorScope
 
 /**
  * The preview store with its IDE ports and the trackers that feed it editor and tool window events.
@@ -65,12 +63,13 @@ class IntellijPreviewModule(
         mainContext = coreModule.dispatchers.main
     )
 
-    val lifecycle: Lifecycle = CoroutineLifecycle(coreModule.backgroundCoroutineFeature) {
-        supervisorScope {
-            launch { editorTracker.track() }
-            launch { sourceChangeTracker.track() }
-            launch { sourceSaveTracker.track() }
-            launch { toolWindowVisibilityTracker.track() }
-        }
-    }
+    val lifecycle: Lifecycle = PreviewTrackersLifecycle(
+        scope = coreModule.backgroundCoroutineFeature,
+        trackers = listOf(
+            editorTracker,
+            sourceChangeTracker,
+            sourceSaveTracker,
+            toolWindowVisibilityTracker
+        )
+    )
 }

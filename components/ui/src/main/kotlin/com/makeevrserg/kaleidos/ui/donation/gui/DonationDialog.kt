@@ -3,11 +3,9 @@ package com.makeevrserg.kaleidos.ui.donation.gui
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.ui.DialogPanel
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.ui.components.ActionLink
 import com.intellij.ui.components.JBLabel
-import com.intellij.ui.dsl.builder.Panel
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
@@ -37,30 +35,6 @@ internal class DonationDialog(
     private val catalog: DonationCatalog
 ) : DialogWrapper(project) {
 
-    /** Copies the address and then says so: the clipboard gives no feedback of its own. */
-    private fun createCopyLink(address: String): ActionLink {
-        val copyLink = ActionLink(DonationTexts.copyAddress)
-        copyLink.addActionListener { _ ->
-            CopyPasteManager.getInstance().setContents(StringSelection(address))
-            copyLink.text = DonationTexts.addressCopied
-        }
-        return copyLink
-    }
-
-    /** A link is followed, an address is selected or copied; the title of the option labels the row. */
-    private fun donationRow(panel: Panel, option: DonationOption) {
-        when (option) {
-            is DonationOption.Link -> panel.row(option.title) {
-                browserLink(option.linkText, option.url)
-                    .comment(option.description)
-            }
-            is DonationOption.Address -> panel.row(option.title) {
-                cell(JBLabel(option.address).apply { setCopyable(true) })
-                cell(createCopyLink(option.address))
-            }
-        }
-    }
-
     /** Nothing here is confirmed or cancelled, so the dialog only closes. */
     override fun createActions(): Array<Action> = arrayOf(okAction)
 
@@ -71,19 +45,6 @@ internal class DonationDialog(
      */
     override fun getInitialSize(): Dimension = JBUI.size(DIALOG_WIDTH, DIALOG_HEIGHT)
 
-    private fun createDonationPanel(): DialogPanel {
-        return panel {
-            row {
-                icon(AllIcons.Ide.Gift)
-                label(DonationTexts.heading).applyToComponent { font = JBFont.h4() }
-            }
-            row {
-                text(texts.intro)
-            }
-            catalog.options.forEach { option -> donationRow(this, option) }
-        }
-    }
-
     /**
      * The options are centred instead of filling the dialog: a window manager can hand it far more
      * room than they need, and a block of text pinned to the top left corner of an empty window
@@ -91,9 +52,35 @@ internal class DonationDialog(
      * and leaves the child at its own size.
      */
     override fun createCenterPanel(): JComponent {
+        val donationPanel = panel {
+            row {
+                icon(AllIcons.Ide.Gift)
+                label(DonationTexts.heading).applyToComponent { font = JBFont.h4() }
+            }
+            row {
+                text(texts.intro)
+            }
+            catalog.options.forEach { option ->
+                when (option) {
+                    is DonationOption.Link -> row(option.title) {
+                        browserLink(option.linkText, option.url)
+                            .comment(option.description)
+                    }
+                    is DonationOption.Address -> row(option.title) {
+                        cell(JBLabel(option.address).apply { setCopyable(true) })
+                        val copyLink = ActionLink(DonationTexts.copyAddress)
+                        copyLink.addActionListener { _ ->
+                            CopyPasteManager.getInstance().setContents(StringSelection(option.address))
+                            copyLink.text = DonationTexts.addressCopied
+                        }
+                        cell(copyLink)
+                    }
+                }
+            }
+        }
         val centeringPanel = JPanel(GridBagLayout())
         centeringPanel.isOpaque = false
-        centeringPanel.add(createDonationPanel())
+        centeringPanel.add(donationPanel)
         return centeringPanel
     }
 

@@ -6,21 +6,21 @@ import com.intellij.openapi.vfs.newvfs.events.VFileContentChangeEvent
 import com.intellij.openapi.vfs.newvfs.events.VFileEvent
 import com.makeevrserg.kaleidos.core.di.ProjectDependencies
 import com.makeevrserg.kaleidos.preview.api.feature.api.PreviewStore
+import com.makeevrserg.kaleidos.preview.intellij.source.api.PreviewTracker
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
 internal class SourceSaveTracker(
     private val projectDependencies: ProjectDependencies,
     private val contract: PreviewStore
-) {
+) : PreviewTracker {
     private fun isProjectKotlinSourceSave(event: VFileEvent): Boolean {
         if (event !is VFileContentChangeEvent) return false
         return event.file.extension == KOTLIN_EXTENSION && projectDependencies.fileIndex.isInContent(event.file)
     }
 
-    private fun saves(): Flow<Unit> {
-        return callbackFlow {
+    override suspend fun track() {
+        callbackFlow {
             val listener = object : BulkFileListener {
                 override fun after(events: List<VFileEvent>) {
                     if (events.any(::isProjectKotlinSourceSave)) trySend(Unit)
@@ -29,10 +29,8 @@ internal class SourceSaveTracker(
             val connection = projectDependencies.messageBus.connect()
             connection.subscribe(VirtualFileManager.VFS_CHANGES, listener)
             awaitClose { connection.disconnect() }
-        }
+        }.collect { contract.onSourcesSaved() }
     }
-
-    suspend fun track() = saves().collect { contract.onSourcesSaved() }
 
     private companion object {
         const val KOTLIN_EXTENSION = "kt"
