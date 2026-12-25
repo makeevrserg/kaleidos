@@ -19,9 +19,6 @@ import javax.swing.Action
 import javax.swing.JComponent
 import javax.swing.JPanel
 
-private const val DIALOG_WIDTH = 620
-private const val DIALOG_HEIGHT = 480
-
 /**
  * The options in a modal window of the platform.
  *
@@ -88,5 +85,10 @@ internal class DonationDialog(
         title = DonationTexts.dialogTitle
         setOKButtonText(DonationTexts.closeButton)
         init()
+    }
+
+    private companion object {
+        const val DIALOG_WIDTH = 620
+        const val DIALOG_HEIGHT = 480
     }
 }

@@ -14,8 +14,7 @@ internal class SourceSaveTracker(
     private val projectDependencies: ProjectDependencies,
     private val contract: PreviewStore
 ) : PreviewTracker {
-    private fun isProjectKotlinSourceSave(event: VFileEvent): Boolean {
-        if (event !is VFileContentChangeEvent) return false
+    private fun isProjectKotlinSourceSave(event: VFileContentChangeEvent): Boolean {
         return event.file.extension == KOTLIN_EXTENSION && projectDependencies.fileIndex.isInContent(event.file)
     }
 
@@ -23,7 +22,9 @@ internal class SourceSaveTracker(
         callbackFlow {
             val listener = object : BulkFileListener {
                 override fun after(events: List<VFileEvent>) {
-                    if (events.any(::isProjectKotlinSourceSave)) trySend(Unit)
+                    if (events.filterIsInstance<VFileContentChangeEvent>().any(::isProjectKotlinSourceSave)) {
+                        trySend(Unit)
+                    }
                 }
             }
             val connection = projectDependencies.messageBus.connect()

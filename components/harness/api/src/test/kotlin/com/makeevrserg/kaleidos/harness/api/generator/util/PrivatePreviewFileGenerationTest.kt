@@ -2,6 +2,7 @@
 
 package com.makeevrserg.kaleidos.harness.api.generator.util
 
+import com.makeevrserg.kaleidos.harness.api.generator.model.GeneratedFile
 import com.makeevrserg.kaleidos.harness.api.model.HarnessFixtures.preview
 import com.makeevrserg.kaleidos.harness.api.model.HarnessFixtures.privatePreview
 import com.makeevrserg.kaleidos.harness.api.model.HarnessPreview
@@ -45,7 +46,7 @@ class PrivatePreviewFileGenerationTest {
         val copy = module.generatePrivatePreviewFiles().single()
 
         assertEquals("kotlin/kaleidos/sources/com/example/Card.kt", copy.relativePath)
-        assertTrue(copy.content.startsWith(HEADER), copy.content)
+        assertTrue(copy.content.startsWith(GeneratedFile.HEADER), copy.content)
     }
 
     @Suppress("StringShouldBeRawString")

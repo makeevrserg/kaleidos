@@ -29,11 +29,11 @@ class DevServerConsole(
         .apply { setViewer(true) }
         .console
 
-    val component: JComponent = createComponent()
+    val component: JComponent = buildComponent()
 
     private val collection: Job = coroutineScope.launch { log.events.collect(::show) }
 
-    private fun createComponent(): JComponent {
+    private fun buildComponent(): JComponent {
         val consoleComponent = console.component
         val actions = DefaultActionGroup(console.createConsoleActions().toList())
         val toolbar = ActionManager.getInstance().createActionToolbar(

@@ -5,6 +5,7 @@ import com.makeevrserg.kaleidos.preview.api.feature.model.PreviewScan
 import com.makeevrserg.kaleidos.preview.api.source.api.SelectedFileScanner
 import com.makeevrserg.kaleidos.psi.preview.PreviewFileScanner
 import com.makeevrserg.kaleidos.psi.preview.PreviewSourceSetFilter
+import org.jetbrains.kotlin.psi.KtFile
 import java.nio.file.Path
 
 /**
@@ -25,7 +26,8 @@ internal class DefaultSelectedFileScanner(
             ?: return PreviewScan.NoPreviews
         if (!file.isValid) return PreviewScan.NoPreviews
         val psiFile = projectDependencies.psiManager.findFile(file) ?: return PreviewScan.NoPreviews
-        val previews = fileScanner.scan(psiFile)
+        val ktFile = psiFile as? KtFile ?: return PreviewScan.NoPreviews
+        val previews = fileScanner.scan(ktFile)
         if (previews.isEmpty()) return PreviewScan.NoPreviews
         val module = projectDependencies.fileIndex.getModuleForFile(file)
         if (module != null && !sourceSetFilter.isPreviewSource(module)) {

@@ -15,7 +15,7 @@ import com.makeevrserg.kaleidos.preview.api.feature.model.SourceState
 import com.makeevrserg.kaleidos.preview.api.feature.model.renderablePreviews
 import com.makeevrserg.kaleidos.preview.api.feature.usecase.LaunchPreviewServerUseCase
 import com.makeevrserg.kaleidos.preview.api.notification.api.PreviewNotifier
-import com.makeevrserg.kaleidos.server.api.api.DevServerController
+import com.makeevrserg.kaleidos.server.api.api.DevServerSupervisor
 import com.makeevrserg.kaleidos.server.api.model.DevServerState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class PreviewFeature(
-    private val devServerController: DevServerController,
+    private val devServerSupervisor: DevServerSupervisor,
     private val serverLauncher: LaunchPreviewServerUseCase,
     private val hostLocator: PreviewHostLocator,
     private val toolWindowPresenter: PreviewToolWindowPresenter,
@@ -138,7 +138,7 @@ internal class PreviewFeature(
         }
     }
 
-    override fun onStopServer() = devServerController.stop()
+    override fun onStopServer() = devServerSupervisor.stop()
 
     override fun onSourceChanged(changedFileName: String) {
         mutableState.update { current -> reducer.markChanged(current, changedFileName) }
@@ -160,10 +160,10 @@ internal class PreviewFeature(
                 }
             }
             .launchIn(this)
-        devServerController.state
+        devServerSupervisor.state
             .onEach { serverState -> mutableState.update { current -> reducer.setServerState(current, serverState) } }
             .launchIn(this)
-        devServerController.state
+        devServerSupervisor.state
             .filterIsInstance<DevServerState.Failed>()
             .onEach { failed -> previewNotifier.error(failed.reason) }
             .launchIn(this)

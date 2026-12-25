@@ -10,7 +10,7 @@ class FakePortListenerCommand(
 
     override fun arguments(port: Int): List<String> = arguments
 
-    override fun parsePid(output: String, port: Int): Long? = parsedPid
+    override fun findPid(output: String, port: Int): Long? = parsedPid
 
     override fun stopCommand(pid: Long): String = "stop $pid"
 }

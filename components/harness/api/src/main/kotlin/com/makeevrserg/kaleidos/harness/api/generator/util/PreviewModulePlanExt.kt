@@ -2,7 +2,6 @@ package com.makeevrserg.kaleidos.harness.api.generator.util
 
 import com.makeevrserg.kaleidos.harness.api.generator.model.GeneratedFile
 import com.makeevrserg.kaleidos.harness.api.model.PreviewModulePlan
-import com.makeevrserg.kaleidos.harness.api.util.KOTLIN_DIRECTORY
 
 private fun PreviewModulePlan.fqnLines(): List<String> {
     return previews.mapIndexed { index, preview ->
@@ -20,12 +19,12 @@ private fun PreviewModulePlan.renderLines(): List<String> {
 internal fun PreviewModulePlan.generatePreviewRegistry(): GeneratedFile {
     val packageName = registryPackage(gradlePath)
     val lines = buildList {
-        add(HEADER)
+        add(GeneratedFile.HEADER)
         add("package $packageName")
         add("")
         add("import androidx.compose.runtime.Composable")
         add("")
-        add("public object $REGISTRY_CLASS {")
+        add("public object ${GeneratedFile.REGISTRY_CLASS} {")
         add("    public val fqns: List<String> = listOf(")
         addAll(fqnLines())
         add("    )")
@@ -40,7 +39,8 @@ internal fun PreviewModulePlan.generatePreviewRegistry(): GeneratedFile {
         add("}")
     }
     return GeneratedFile(
-        relativePath = "$KOTLIN_DIRECTORY/${packageDirectory(packageName)}/$REGISTRY_CLASS.kt",
+        relativePath = "${GeneratedFile.KOTLIN_DIRECTORY}/${packageDirectory(packageName)}/" +
+            "${GeneratedFile.REGISTRY_CLASS}.kt",
         content = lines.joinToString(separator = "\n", postfix = "\n")
     )
 }

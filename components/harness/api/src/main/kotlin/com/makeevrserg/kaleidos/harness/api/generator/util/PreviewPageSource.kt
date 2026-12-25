@@ -1,7 +1,8 @@
 package com.makeevrserg.kaleidos.harness.api.generator.util
 
+import com.makeevrserg.kaleidos.harness.api.generator.model.GeneratedFile
+import com.makeevrserg.kaleidos.harness.api.model.HarnessHostPlan
 import com.makeevrserg.kaleidos.harness.api.model.HarnessPlan
-import com.makeevrserg.kaleidos.harness.api.util.TITLE
 
 private fun HarnessPlan.registryFqns(): List<String> {
     return modules.map { module -> registryFqn(module.gradlePath) }
@@ -21,8 +22,8 @@ private fun HarnessPlan.knownPreviewLines(): List<String> {
 
 private fun HarnessPlan.headerLines(): List<String> {
     return buildList {
-        add(HEADER)
-        add("package $PAGE_PACKAGE")
+        add(GeneratedFile.HEADER)
+        add("package ${GeneratedFile.PAGE_PACKAGE}")
         add("")
         add("import androidx.compose.runtime.Composable")
         add("import androidx.compose.runtime.DisposableEffect")
@@ -34,7 +35,7 @@ private fun HarnessPlan.headerLines(): List<String> {
         add("")
         add("private const val PREVIEW_PARAMETER = \"preview\"")
         add("private const val FQN_SEPARATOR = \",\"")
-        add("private const val PAGE_TITLE = \"$TITLE\"")
+        add("private const val PAGE_TITLE = \"${HarnessHostPlan.TITLE}\"")
         add("")
         addAll(knownPreviewLines())
     }

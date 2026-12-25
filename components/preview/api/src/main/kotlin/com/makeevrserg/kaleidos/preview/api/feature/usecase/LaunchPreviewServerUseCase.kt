@@ -3,7 +3,7 @@ package com.makeevrserg.kaleidos.preview.api.feature.usecase
 import com.makeevrserg.kaleidos.harness.api.api.PreviewHarness
 import com.makeevrserg.kaleidos.host.api.model.PreviewHost
 import com.makeevrserg.kaleidos.preview.api.notification.api.PreviewNotifier
-import com.makeevrserg.kaleidos.server.api.api.DevServerController
+import com.makeevrserg.kaleidos.server.api.api.DevServerSupervisor
 import com.makeevrserg.kaleidos.server.api.model.DevServerLaunchOptions
 
 /**
@@ -15,7 +15,7 @@ import com.makeevrserg.kaleidos.server.api.model.DevServerLaunchOptions
  */
 internal class LaunchPreviewServerUseCase(
     private val previewHarness: PreviewHarness,
-    private val devServerController: DevServerController,
+    private val devServerSupervisor: DevServerSupervisor,
     private val previewNotifier: PreviewNotifier
 ) {
 
@@ -41,9 +41,9 @@ internal class LaunchPreviewServerUseCase(
     ) {
         val options = install(host) ?: return
         if (isRestart) {
-            devServerController.restart(host, options)
+            devServerSupervisor.restart(host, options)
         } else {
-            devServerController.requestRunning(
+            devServerSupervisor.requestRunning(
                 host,
                 options,
                 retryAfterFailure

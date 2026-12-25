@@ -12,7 +12,11 @@ internal sealed interface BrowserPageEvent {
 
     sealed interface Completion : BrowserPageEvent
 
-    data class Finished(val isMain: Boolean, val url: String?, val status: Int) : Completion
+    data class Finished(val isMain: Boolean, val url: String?, val status: Int) : Completion {
+        companion object {
+            const val FIRST_ERROR_STATUS = 400
+        }
+    }
 
     data class Failed(
         val isMain: Boolean,

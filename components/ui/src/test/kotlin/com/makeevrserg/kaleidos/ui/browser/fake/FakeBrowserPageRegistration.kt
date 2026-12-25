@@ -1,10 +1,11 @@
 package com.makeevrserg.kaleidos.ui.browser.fake
 
+import com.makeevrserg.kaleidos.ui.browser.api.BrowserPageRegistration
 import com.makeevrserg.kaleidos.ui.browser.model.BrowserPageEvent
 import kotlinx.coroutines.channels.SendChannel
 
 /** Scripts only the native boundary; production code owns observation, navigation ordering and cleanup. */
-internal class FakeBrowserPageRegistration {
+internal class FakeBrowserPageRegistration : BrowserPageRegistration {
     val calls = mutableListOf<String>()
 
     val navigatedUrls = mutableListOf<String?>()
@@ -20,21 +21,21 @@ internal class FakeBrowserPageRegistration {
     var events: SendChannel<BrowserPageEvent>? = null
         private set
 
-    fun registerLoadHandler(destination: SendChannel<BrowserPageEvent>): AutoCloseable {
+    override fun registerLoadHandler(events: SendChannel<BrowserPageEvent>): AutoCloseable {
         loadRegistrationFailure?.let { t -> throw t }
         calls.add("register-load")
-        events = destination
+        this.events = events
         return AutoCloseable { calls.add("remove-load") }
     }
 
-    fun registerTitleHandler(destination: SendChannel<BrowserPageEvent>): AutoCloseable {
+    override fun registerTitleHandler(events: SendChannel<BrowserPageEvent>): AutoCloseable {
         titleRegistrationFailure?.let { t -> throw t }
         calls.add("register-title")
-        check(destination === events)
+        check(events === this.events)
         return AutoCloseable { calls.add("remove-title") }
     }
 
-    fun navigate(url: String?) {
+    override fun navigate(url: String?) {
         navigationFailure?.let { t -> throw t }
         calls.add("navigate")
         navigatedUrls.add(url)

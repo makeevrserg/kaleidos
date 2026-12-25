@@ -8,7 +8,7 @@ interface PortListenerCommand {
     fun arguments(port: Int): List<String>
 
     /** Process id in the output of that command; null when nothing there listens on [port]. */
-    fun parsePid(output: String, port: Int): Long?
+    fun findPid(output: String, port: Int): Long?
 
     /** What the user types to end the process, in the shell of this operating system. */
     fun stopCommand(pid: Long): String

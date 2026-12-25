@@ -326,7 +326,7 @@ holds the adapters that implement the ports of the `api` module with platform AP
 |---|---|---|
 | `core` | coroutine features, `Lifecycle`, `PreviewDispatchers` | `ProjectDependencies`, EDT dispatchers |
 | `host` | host models, `PreviewHostSelector`, `PreviewProjectStructureReader` and `PreviewHostLocator` ports | IDE module model readers |
-| `server` | `DevServerLauncher` (one run as a cold flow), `DevServerController`, output parsing, `GradleTaskRunner` port | `ExternalSystemUtil` runner |
+| `server` | `DevServerLauncher` (one run as a cold flow), `DevServerSupervisor`, output parsing, `GradleTaskRunner` port | `ExternalSystemUtil` runner |
 | `harness` | generators of the registry, the page and the init script, the plan behind them, `ProjectPreviewSource` port | |
 | `preview` | `PreviewStore` contract, state, reducer, `PreviewFeature`, notifier and tool window ports | editor and tool window trackers, port implementations |
 | `psi` | | `@Preview` detection on Kotlin PSI, project-wide preview scan |

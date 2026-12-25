@@ -25,10 +25,10 @@ class PreviewModule(
     val scanScheduler: ScanScheduler = DefaultScanScheduler(rescanDebounce = RESCAN_DEBOUNCE)
 
     val previewStore: PreviewStore = PreviewFeature(
-        devServerController = serverModule.devServerController,
+        devServerSupervisor = serverModule.devServerSupervisor,
         serverLauncher = LaunchPreviewServerUseCase(
             previewHarness = previewHarness,
-            devServerController = serverModule.devServerController,
+            devServerSupervisor = serverModule.devServerSupervisor,
             previewNotifier = previewNotifier
         ),
         hostLocator = previewHostLocator,

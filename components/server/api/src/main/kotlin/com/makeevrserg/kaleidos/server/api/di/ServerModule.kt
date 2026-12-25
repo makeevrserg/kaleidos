@@ -1,8 +1,8 @@
 package com.makeevrserg.kaleidos.server.api.di
 
 import com.makeevrserg.kaleidos.core.di.CoreModule
-import com.makeevrserg.kaleidos.server.api.api.DevServerController
 import com.makeevrserg.kaleidos.server.api.api.DevServerLog
+import com.makeevrserg.kaleidos.server.api.api.DevServerSupervisor
 import com.makeevrserg.kaleidos.server.api.api.GradleTaskRunner
 import com.makeevrserg.kaleidos.server.api.file.DefaultKobwebConfReader
 import com.makeevrserg.kaleidos.server.api.file.DefaultKobwebServerStateReader
@@ -11,8 +11,8 @@ import com.makeevrserg.kaleidos.server.api.memory.DefaultDevServerLog
 import com.makeevrserg.kaleidos.server.api.memory.DevServerUrlDetector
 import com.makeevrserg.kaleidos.server.api.memory.LsofPortListenerCommand
 import com.makeevrserg.kaleidos.server.api.memory.NetstatPortListenerCommand
-import com.makeevrserg.kaleidos.server.api.service.DefaultDevServerController
 import com.makeevrserg.kaleidos.server.api.service.DefaultDevServerOriginResolver
+import com.makeevrserg.kaleidos.server.api.service.DefaultDevServerSupervisor
 import com.makeevrserg.kaleidos.server.api.service.HttpDevServerHealthCheck
 import com.makeevrserg.kaleidos.server.api.service.KobwebServerStopper
 import com.makeevrserg.kaleidos.server.api.service.OsPortListenerLookup
@@ -49,7 +49,7 @@ class ServerModule(
 
     val devServerLog: DevServerLog = DefaultDevServerLog(capacity = DEV_SERVER_LOG_CAPACITY)
 
-    val devServerController: DevServerController = DefaultDevServerController(
+    val devServerSupervisor: DevServerSupervisor = DefaultDevServerSupervisor(
         launcher = LaunchDevServerUseCase(
             gradleTaskRunner = gradleTaskRunner,
             detachedServerStopper = KobwebServerStopper(

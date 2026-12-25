@@ -19,7 +19,7 @@ private fun PrivatePreviewFile.toGeneratedFile(previews: List<HarnessPreview>): 
     val wrappers = previews
         .filter { preview -> preview.isPrivate && preview.sourcePath == sourcePath }
         .flatMap(HarnessPreview::wrapperLines)
-    val lines = listOf(HEADER, text.trimEnd()) + wrappers
+    val lines = listOf(GeneratedFile.HEADER, text.trimEnd()) + wrappers
     return GeneratedFile(
         relativePath = privatePreviewFileCopyPath(sourcePath),
         content = lines.joinToString(separator = "\n", postfix = "\n")

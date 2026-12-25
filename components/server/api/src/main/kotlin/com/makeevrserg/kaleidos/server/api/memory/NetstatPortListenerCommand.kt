@@ -17,7 +17,7 @@ internal class NetstatPortListenerCommand : PortListenerCommand {
         )
     }
 
-    override fun parsePid(output: String, port: Int): Long? {
+    override fun findPid(output: String, port: Int): Long? {
         return output.lineSequence()
             .map { line -> line.trim().split(WHITESPACE) }
             .filter { columns -> columns.size >= COLUMN_COUNT }

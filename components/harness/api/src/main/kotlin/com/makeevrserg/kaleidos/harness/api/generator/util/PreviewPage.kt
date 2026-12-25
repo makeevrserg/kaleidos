@@ -1,31 +1,23 @@
 package com.makeevrserg.kaleidos.harness.api.generator.util
 
 import com.makeevrserg.kaleidos.harness.api.generator.model.GeneratedFile
+import com.makeevrserg.kaleidos.harness.api.model.HarnessHostPlan
 import com.makeevrserg.kaleidos.harness.api.model.HarnessPlan
-import com.makeevrserg.kaleidos.harness.api.util.KOBWEB_ROUTE
-import com.makeevrserg.kaleidos.harness.api.util.KOTLIN_DIRECTORY
-import com.makeevrserg.kaleidos.harness.api.util.RESOURCES_DIRECTORY
-import com.makeevrserg.kaleidos.harness.api.util.TITLE
-import com.makeevrserg.kaleidos.harness.api.util.WEBPACK_BUNDLE_NAME
-import com.makeevrserg.kaleidos.harness.api.util.WEBPACK_FILE_NAME
 import com.makeevrserg.kaleidos.host.api.model.DevServerKind
 
-private const val PAGE_FILE_NAME = "PreviewPage.kt"
-private const val WEBPACK_ENTRY_POINT_FILE_NAME = "PreviewMain.kt"
-private const val KOBWEB_ROUTE_FILE_NAME = "KaleidosRoute.kt"
-
 private fun kotlinFile(fileName: String, lines: List<String>): GeneratedFile {
-    val directory = packageDirectory(PAGE_PACKAGE)
+    val directory = packageDirectory(GeneratedFile.PAGE_PACKAGE)
     return GeneratedFile(
-        relativePath = "$KOTLIN_DIRECTORY/$directory/$fileName",
+        relativePath = "${GeneratedFile.KOTLIN_DIRECTORY}/$directory/$fileName",
         content = lines.joinToString(separator = "\n", postfix = "\n")
     )
 }
 
 private fun webpackEntryPointFile(): GeneratedFile {
+    val entryPointFileName = "PreviewMain.kt"
     val lines = listOf(
-        HEADER,
-        "package $PAGE_PACKAGE",
+        GeneratedFile.HEADER,
+        "package ${GeneratedFile.PAGE_PACKAGE}",
         "",
         "import org.jetbrains.compose.web.renderComposable",
         "",
@@ -37,24 +29,25 @@ private fun webpackEntryPointFile(): GeneratedFile {
         "    }",
         "}"
     )
-    return kotlinFile(WEBPACK_ENTRY_POINT_FILE_NAME, lines)
+    return kotlinFile(entryPointFileName, lines)
 }
 
 private fun kobwebRouteFile(): GeneratedFile {
+    val routeFileName = "KaleidosRoute.kt"
     val lines = listOf(
-        HEADER,
-        "package $PAGE_PACKAGE",
+        GeneratedFile.HEADER,
+        "package ${GeneratedFile.PAGE_PACKAGE}",
         "",
         "import androidx.compose.runtime.Composable",
         "import com.varabyte.kobweb.core.Page",
         "",
-        "@Page(\"$KOBWEB_ROUTE\")",
+        "@Page(\"${HarnessHostPlan.KOBWEB_ROUTE}\")",
         "@Composable",
         "public fun KaleidosRoute() {",
         "    PreviewPage()",
         "}"
     )
-    return kotlinFile(KOBWEB_ROUTE_FILE_NAME, lines)
+    return kotlinFile(routeFileName, lines)
 }
 
 private fun webpackDocumentFile(): GeneratedFile {
@@ -63,24 +56,25 @@ private fun webpackDocumentFile(): GeneratedFile {
         "<html lang=\"en\">",
         "<head>",
         "    <meta charset=\"utf-8\">",
-        "    <title>$TITLE</title>",
+        "    <title>${HarnessHostPlan.TITLE}</title>",
         "    <style>body { margin: 0; }</style>",
         "</head>",
         "<body>",
         "<div id=\"root\"></div>",
-        "<script src=\"$WEBPACK_BUNDLE_NAME\"></script>",
+        "<script src=\"${HarnessHostPlan.WEBPACK_BUNDLE_NAME}\"></script>",
         "</body>",
         "</html>"
     )
     return GeneratedFile(
-        relativePath = "$RESOURCES_DIRECTORY/$WEBPACK_FILE_NAME",
+        relativePath = "${GeneratedFile.RESOURCES_DIRECTORY}/${HarnessHostPlan.WEBPACK_FILE_NAME}",
         content = lines.joinToString(separator = "\n", postfix = "\n")
     )
 }
 
 @Suppress("StringShouldBeRawString")
 internal fun HarnessPlan.generatePreviewPage(): List<GeneratedFile> {
-    val page = kotlinFile(PAGE_FILE_NAME, generatePreviewPageSource())
+    val pageFileName = "PreviewPage.kt"
+    val page = kotlinFile(pageFileName, generatePreviewPageSource())
     return when (host.kind) {
         DevServerKind.KOBWEB -> listOf(page, kobwebRouteFile())
         DevServerKind.WEBPACK -> listOf(
