@@ -1,9 +1,9 @@
 @file:OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @file:Suppress("FunctionNaming")
 
-package com.makeevrserg.kaleidos.ui.browser.util
+package com.makeevrserg.kaleidos.ui.browser.component
 
-import com.makeevrserg.kaleidos.harness.api.util.TITLE
+import com.makeevrserg.kaleidos.harness.api.model.HarnessHostPlan.Companion.TITLE
 import com.makeevrserg.kaleidos.preview.api.feature.model.PageLoad
 import com.makeevrserg.kaleidos.ui.browser.fake.FakeBrowserPageRegistration
 import com.makeevrserg.kaleidos.ui.browser.model.BrowserPageEvent
@@ -24,14 +24,9 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-class FlowExtTest {
+class BrowserPageObserverTest {
     private fun Flow<String?>.observe(registration: FakeBrowserPageRegistration): Flow<PageLoad> {
-        return observeBrowserPages(
-            registerLoadHandler = registration::registerLoadHandler,
-            registerTitleHandler = registration::registerTitleHandler,
-            navigate = registration::navigate,
-            identificationTimeout = 1.seconds
-        )
+        return BrowserPageObserver(registration, 1.seconds).observe(this)
     }
 
     @Test

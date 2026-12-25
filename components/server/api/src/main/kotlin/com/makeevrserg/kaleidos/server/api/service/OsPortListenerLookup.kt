@@ -38,7 +38,7 @@ internal class OsPortListenerLookup(
     override suspend fun find(port: Int): PortListener? {
         return withContext(ioContext) {
             val output = readOutput(port) ?: return@withContext null
-            val pid = command.parsePid(output, port) ?: return@withContext null
+            val pid = command.findPid(output, port) ?: return@withContext null
             // Gone between the two calls: the port is free again, so there is nobody to report.
             val process = ProcessHandle.of(pid).orElse(null) ?: return@withContext null
             PortListener(

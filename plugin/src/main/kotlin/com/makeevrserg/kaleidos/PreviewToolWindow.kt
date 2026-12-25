@@ -15,9 +15,9 @@ internal class PreviewToolWindow : ToolWindowFactory, DumbAware {
         val rootModule = project.service<KaleidosProject>().rootModule
         val uiModule = rootModule.uiModule
         val browser = uiModule.previewBrowser
-        val panel = uiModule.createPreviewPanel(browser)
-        val console = uiModule.createDevServerConsole()
-        val splitter = uiModule.createPreviewConsoleSplitter(page = panel.component, console = console.component)
+        val panel = uiModule.buildPreviewPanel(browser)
+        val console = uiModule.buildDevServerConsole()
+        val splitter = uiModule.buildPreviewConsoleSplitter(page = panel.component, console = console.component)
         // No display name: the tool window shows only its own title, not the file name
         val content = ContentFactory.getInstance().createContent(
             splitter.component,
@@ -28,7 +28,7 @@ internal class PreviewToolWindow : ToolWindowFactory, DumbAware {
         Disposer.register(toolWindow.disposable, console)
         toolWindow.contentManager.addContent(content)
 
-        toolWindow.setTitleActions(uiModule.createTitleActions(panel, splitter))
-        toolWindow.setAdditionalGearActions(uiModule.createGearActions(panel))
+        toolWindow.setTitleActions(uiModule.buildTitleActions(panel, splitter))
+        toolWindow.setAdditionalGearActions(uiModule.buildGearActions(panel))
     }
 }

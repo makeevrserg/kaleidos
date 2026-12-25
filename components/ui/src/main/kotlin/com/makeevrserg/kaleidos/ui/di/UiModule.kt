@@ -17,6 +17,8 @@ import com.makeevrserg.kaleidos.ui.action.gui.ShowPreviewAction
 import com.makeevrserg.kaleidos.ui.action.gui.StopDevServerAction
 import com.makeevrserg.kaleidos.ui.action.gui.ToggleDevServerConsoleAction
 import com.makeevrserg.kaleidos.ui.browser.api.PreviewBrowser
+import com.makeevrserg.kaleidos.ui.browser.component.BrowserPageObserver
+import com.makeevrserg.kaleidos.ui.browser.component.JcefBrowserPageRegistration
 import com.makeevrserg.kaleidos.ui.browser.component.JcefPreviewBrowser
 import com.makeevrserg.kaleidos.ui.browser.component.UnsupportedPreviewBrowser
 import com.makeevrserg.kaleidos.ui.component.PreviewPanel
@@ -30,6 +32,8 @@ import com.makeevrserg.kaleidos.ui.donation.theme.DonationTexts
 import com.makeevrserg.kaleidos.ui.theme.PreviewMessageTexts
 import com.makeevrserg.kaleidos.ui.theme.PreviewStatusTexts
 import javax.swing.JComponent
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Tool window content is created by the platform on demand, so this module hands out factories
@@ -42,7 +46,14 @@ class UiModule(
     private val coroutineFeature: CoroutineFeature
 ) {
     val previewBrowser: PreviewBrowser = if (JBCefApp.isSupported()) {
-        JcefPreviewBrowser(JBCefBrowser.createBuilder().build())
+        val jbCefBrowser = JBCefBrowser.createBuilder().build()
+        JcefPreviewBrowser(
+            jbCefBrowser = jbCefBrowser,
+            pageObserver = BrowserPageObserver(
+                registration = JcefBrowserPageRegistration(jbCefBrowser),
+                identificationTimeout = IDENTIFICATION_TIMEOUT
+            )
+        )
     } else {
         UnsupportedPreviewBrowser()
     }
@@ -68,7 +79,7 @@ class UiModule(
         catalog = DonationCatalog()
     )
 
-    fun createDevServerConsole(): DevServerConsole {
+    fun buildDevServerConsole(): DevServerConsole {
         return DevServerConsole(
             project = project,
             log = devServerLog,
@@ -77,11 +88,11 @@ class UiModule(
         )
     }
 
-    fun createPreviewConsoleSplitter(page: JComponent, console: JComponent): PreviewConsoleSplitter {
+    fun buildPreviewConsoleSplitter(page: JComponent, console: JComponent): PreviewConsoleSplitter {
         return PreviewConsoleSplitter(page = page, console = console)
     }
 
-    fun createTitleActions(panel: PreviewPanel, splitter: PreviewConsoleSplitter): List<AnAction> {
+    fun buildTitleActions(panel: PreviewPanel, splitter: PreviewConsoleSplitter): List<AnAction> {
         return listOf(
             RefreshPreviewAction(previewStore, panel),
             OpenInBrowserAction(previewStore),
@@ -89,7 +100,7 @@ class UiModule(
         )
     }
 
-    fun createGearActions(panel: PreviewPanel): DefaultActionGroup {
+    fun buildGearActions(panel: PreviewPanel): DefaultActionGroup {
         return DefaultActionGroup(
             RestartDevServerAction(previewStore),
             StopDevServerAction(previewStore),
@@ -98,7 +109,7 @@ class UiModule(
     }
 
     /** Must be called on the event dispatch thread. The caller owns [browser]. */
-    fun createPreviewPanel(browser: PreviewBrowser): PreviewPanel {
+    fun buildPreviewPanel(browser: PreviewBrowser): PreviewPanel {
         return PreviewPanel(
             store = previewStore,
             browser = browser,
@@ -106,5 +117,10 @@ class UiModule(
             messageTexts = previewMessageTexts,
             donationPresenter = donationPresenter
         )
+    }
+
+    private companion object {
+        /** The page sets its title while it composes, right after the load it belongs to. */
+        val IDENTIFICATION_TIMEOUT: Duration = 5.seconds
     }
 }

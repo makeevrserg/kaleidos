@@ -5,4 +5,8 @@ data class HarnessPreview(
     val fqn: String,
     val sourcePath: String,
     val isPrivate: Boolean
-)
+) {
+    companion object {
+        internal const val FQN_SEPARATOR = '.'
+    }
+}

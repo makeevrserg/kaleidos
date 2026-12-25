@@ -20,7 +20,7 @@ internal class LsofPortListenerCommand : PortListenerCommand {
     }
 
     /** Forked processes share a listening socket, and any of them names the program well enough. */
-    override fun parsePid(output: String, port: Int): Long? {
+    override fun findPid(output: String, port: Int): Long? {
         return output.lineSequence().firstNotNullOfOrNull { line -> line.trim().toLongOrNull() }
     }
 

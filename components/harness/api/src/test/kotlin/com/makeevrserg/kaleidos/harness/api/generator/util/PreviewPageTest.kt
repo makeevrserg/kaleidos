@@ -4,12 +4,12 @@ package com.makeevrserg.kaleidos.harness.api.generator.util
 
 import com.makeevrserg.kaleidos.harness.api.model.HarnessFixtures.preview
 import com.makeevrserg.kaleidos.harness.api.model.HarnessHostPlan
+import com.makeevrserg.kaleidos.harness.api.model.HarnessHostPlan.Companion.KOBWEB_ROUTE
+import com.makeevrserg.kaleidos.harness.api.model.HarnessHostPlan.Companion.TITLE
+import com.makeevrserg.kaleidos.harness.api.model.HarnessHostPlan.Companion.WEBPACK_BUNDLE_NAME
+import com.makeevrserg.kaleidos.harness.api.model.HarnessHostPlan.Companion.WEBPACK_FILE_NAME
 import com.makeevrserg.kaleidos.harness.api.model.HarnessPlan
 import com.makeevrserg.kaleidos.harness.api.model.PreviewModulePlan
-import com.makeevrserg.kaleidos.harness.api.util.KOBWEB_ROUTE
-import com.makeevrserg.kaleidos.harness.api.util.TITLE
-import com.makeevrserg.kaleidos.harness.api.util.WEBPACK_BUNDLE_NAME
-import com.makeevrserg.kaleidos.harness.api.util.WEBPACK_FILE_NAME
 import com.makeevrserg.kaleidos.host.api.model.DevServerKind
 import kotlin.test.Test
 import kotlin.test.assertEquals

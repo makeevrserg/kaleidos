@@ -20,7 +20,8 @@ internal class RefreshPreviewAction(
     override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
     override fun update(e: AnActionEvent) {
-        e.presentation.isEnabled = contract.state.value.target?.renderablePreviews?.isNotEmpty() == true
+        val target = contract.state.value.target
+        e.presentation.isEnabled = target?.renderablePreviews?.isNotEmpty() == true
     }
 
     override fun actionPerformed(e: AnActionEvent) {

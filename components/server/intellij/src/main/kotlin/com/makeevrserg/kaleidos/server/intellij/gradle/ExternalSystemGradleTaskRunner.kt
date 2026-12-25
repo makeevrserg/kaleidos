@@ -37,7 +37,7 @@ internal class ExternalSystemGradleTaskRunner(
 ) : GradleTaskRunner {
 
     /** The outcome ends the flow: nothing is reported after the task has finished. */
-    private fun ProducerScope<GradleRunEvent>.createTaskCallback(executionName: String): TaskCallback {
+    private fun ProducerScope<GradleRunEvent>.buildTaskCallback(executionName: String): TaskCallback {
         return object : TaskCallback {
             override fun onSuccess() {
                 LOG.info("Run '$executionName' finished successfully")
@@ -78,7 +78,7 @@ internal class ExternalSystemGradleTaskRunner(
                         DefaultRunExecutor.EXECUTOR_ID,
                         projectDependencies.project,
                         GradleConstants.SYSTEM_ID,
-                        createTaskCallback(executionName),
+                        buildTaskCallback(executionName),
                         ProgressExecutionMode.IN_BACKGROUND_ASYNC,
                         false
                     )

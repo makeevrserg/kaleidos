@@ -2,13 +2,13 @@
 
 package com.makeevrserg.kaleidos.harness.api.generator.util
 
+import com.makeevrserg.kaleidos.harness.api.generator.model.GeneratedFile
 import com.makeevrserg.kaleidos.harness.api.model.HarnessFixtures.preview
 import com.makeevrserg.kaleidos.harness.api.model.HarnessFixtures.privatePreview
 import com.makeevrserg.kaleidos.harness.api.model.HarnessFixtures.privatePreviewFile
 import com.makeevrserg.kaleidos.harness.api.model.HarnessHostPlan
 import com.makeevrserg.kaleidos.harness.api.model.HarnessPlan
 import com.makeevrserg.kaleidos.harness.api.model.PreviewModulePlan
-import com.makeevrserg.kaleidos.harness.api.util.INIT_SCRIPT_NAME
 import com.makeevrserg.kaleidos.harness.api.util.harnessKotlinRoot
 import com.makeevrserg.kaleidos.host.api.model.DevServerKind
 import org.gradle.testkit.runner.GradleRunner
@@ -135,7 +135,7 @@ class PreviewInitScriptTest {
             )
             val plan = compilationPlan(directory, hostPath)
             writeRegistryFixture(plan)
-            val script = directory.resolve(INIT_SCRIPT_NAME)
+            val script = directory.resolve(GeneratedFile.INIT_SCRIPT_NAME)
             script.writeText(plan.generatePreviewInitScript().content)
             val task = if (hostPath == ":") ":compileKotlinJs" else "$hostPath:compileKotlinJs"
             val runner = GradleRunner.create().withProjectDir(directory).withArguments(
@@ -171,7 +171,7 @@ class PreviewInitScriptTest {
     fun GIVEN_plan_WHEN_create_THEN_it_is_the_init_script_of_the_host() {
         val file = plan(DevServerKind.KOBWEB).generatePreviewInitScript()
 
-        assertEquals(INIT_SCRIPT_NAME, file.relativePath)
+        assertEquals(GeneratedFile.INIT_SCRIPT_NAME, file.relativePath)
     }
 
     @Test

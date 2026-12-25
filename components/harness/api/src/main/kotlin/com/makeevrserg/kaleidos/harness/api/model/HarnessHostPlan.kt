@@ -17,4 +17,11 @@ data class HarnessHostPlan(
     val kind: DevServerKind,
     val devServerPort: Int?,
     val excludedSourcePaths: List<String>
-)
+) {
+    companion object {
+        const val TITLE = "Kaleidos"
+        const val WEBPACK_FILE_NAME = "kaleidos.html"
+        const val WEBPACK_BUNDLE_NAME = "kaleidos.js"
+        const val KOBWEB_ROUTE = "/kaleidos"
+    }
+}

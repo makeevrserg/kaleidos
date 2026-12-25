@@ -29,18 +29,18 @@ class PortListenerCommandTest {
 
     @Test
     fun GIVEN_forked_listeners_WHEN_parse_pid_THEN_the_first_one() {
-        assertEquals(55468L, lsof.parsePid("55468\n55470\n", port = 8080))
+        assertEquals(55468L, lsof.findPid("55468\n55470\n", port = 8080))
     }
 
     @Test
     fun GIVEN_nothing_listens_WHEN_parse_pid_THEN_null() {
-        assertNull(lsof.parsePid("", port = 8080))
-        assertNull(netstat.parsePid("", port = 8080))
+        assertNull(lsof.findPid("", port = 8080))
+        assertNull(netstat.findPid("", port = 8080))
     }
 
     @Test
     fun GIVEN_lsof_that_printed_an_error_WHEN_parse_pid_THEN_null() {
-        assertNull(lsof.parsePid("lsof: command not found\n", port = 8080))
+        assertNull(lsof.findPid("lsof: command not found\n", port = 8080))
     }
 
     @Test
@@ -55,7 +55,7 @@ class PortListenerCommandTest {
               TCP    [::]:8080              [::]:0                 LISTENING       4242
         """.trimIndent()
 
-        assertEquals(4242L, netstat.parsePid(output, port = 8080))
+        assertEquals(4242L, netstat.findPid(output, port = 8080))
     }
 
     /** `:18080` ends with `8080` but is another port; only the whole port counts. */
@@ -63,7 +63,7 @@ class PortListenerCommandTest {
     fun GIVEN_netstat_listener_of_a_port_ending_the_same_WHEN_parse_pid_THEN_null() {
         val output = "  TCP    0.0.0.0:18080          0.0.0.0:0              LISTENING       4242"
 
-        assertNull(netstat.parsePid(output, port = 8080))
+        assertNull(netstat.findPid(output, port = 8080))
     }
 
     @Test

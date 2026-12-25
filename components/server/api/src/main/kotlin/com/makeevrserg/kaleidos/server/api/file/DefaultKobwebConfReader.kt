@@ -14,7 +14,7 @@ import kotlin.coroutines.CoroutineContext
  */
 internal class DefaultKobwebConfReader(private val ioContext: CoroutineContext) : KobwebConfReader {
 
-    private fun parsePort(conf: String): Int? = PORT_PATTERN.find(conf)?.groupValues?.get(PORT_GROUP)?.toIntOrNull()
+    private fun findPort(conf: String): Int? = PORT_PATTERN.find(conf)?.groupValues?.get(PORT_GROUP)?.toIntOrNull()
 
     /** A missing file or port means Kobweb's own default, exactly as the Kobweb server itself behaves. */
     override suspend fun readPort(moduleDirectory: String): Int {
@@ -26,7 +26,7 @@ internal class DefaultKobwebConfReader(private val ioContext: CoroutineContext) 
             )
             runCatching { Files.readString(conf) }
                 .propagateCancellationException()
-                .map(::parsePort)
+                .map(::findPort)
                 .getOrNull()
                 ?: DEFAULT_PORT
         }
