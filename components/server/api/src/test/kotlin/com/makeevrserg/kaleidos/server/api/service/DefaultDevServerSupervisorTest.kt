@@ -5,7 +5,7 @@ package com.makeevrserg.kaleidos.server.api.service
 import com.makeevrserg.kaleidos.core.coroutine.feature.TestCoroutineFeature
 import com.makeevrserg.kaleidos.host.api.model.DevServerKind
 import com.makeevrserg.kaleidos.host.api.model.PreviewHost
-import com.makeevrserg.kaleidos.server.api.api.DevServerController
+import com.makeevrserg.kaleidos.server.api.api.DevServerSupervisor
 import com.makeevrserg.kaleidos.server.api.fake.FakeDetachedServerStopper
 import com.makeevrserg.kaleidos.server.api.fake.FakeDevServerHealthCheck
 import com.makeevrserg.kaleidos.server.api.fake.FakeGradleTaskRunner
@@ -49,7 +49,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class DefaultDevServerControllerTest {
+class DefaultDevServerSupervisorTest {
     private val kobwebDirectory: Path = Files.createTempDirectory("kobweb-module")
         .also { directory -> writeConf(directory, port = 8086) }
 
@@ -75,8 +75,8 @@ class DefaultDevServerControllerTest {
         healthCheck = healthCheck
     )
 
-    private fun createController(scope: CoroutineScope): DefaultDevServerController {
-        return DefaultDevServerController(
+    private fun createSupervisor(scope: CoroutineScope): DefaultDevServerSupervisor {
+        return DefaultDevServerSupervisor(
             launcher = LaunchDevServerUseCase(
                 gradleTaskRunner = taskRunner,
                 detachedServerStopper = detachedServerStopper,
@@ -94,7 +94,7 @@ class DefaultDevServerControllerTest {
         )
     }
 
-    private fun TestScope.createController(): DefaultDevServerController = createController(backgroundScope)
+    private fun TestScope.createSupervisor(): DefaultDevServerSupervisor = createSupervisor(backgroundScope)
 
     /** Simulates the dev server printing its origin and answering at it. */
     private fun StartedRun.serverComesUp(host: PreviewHost, baseUrl: String) {
@@ -103,8 +103,8 @@ class DefaultDevServerControllerTest {
         if (host.kind.isServerDetached) detachedServerStopper.runningServers[host] = baseUrl
     }
 
-    private suspend fun TestScope.requestWebpackLaunch(controller: DevServerController): StartedRun {
-        controller.requestRunning(
+    private suspend fun TestScope.requestWebpackLaunch(supervisor: DevServerSupervisor): StartedRun {
+        supervisor.requestRunning(
             webpackHost,
             options(),
             retryAfterFailure = false
@@ -113,19 +113,19 @@ class DefaultDevServerControllerTest {
         return taskRunner.startedRuns.last()
     }
 
-    private suspend fun TestScope.startWebpackServer(controller: DevServerController): StartedRun {
-        val run = requestWebpackLaunch(controller)
+    private suspend fun TestScope.startWebpackServer(supervisor: DevServerSupervisor): StartedRun {
+        val run = requestWebpackLaunch(supervisor)
         run.serverComesUp(webpackHost, "http://localhost:8085")
         advanceTimeBy(POLL_INTERVAL)
         runCurrent()
         return run
     }
 
-    private suspend fun TestScope.failWebpackLaunch(controller: DevServerController) {
-        requestWebpackLaunch(controller).exit(isSuccess = false)
+    private suspend fun TestScope.failWebpackLaunch(supervisor: DevServerSupervisor) {
+        requestWebpackLaunch(supervisor).exit(isSuccess = false)
         advanceTimeBy(POLL_INTERVAL)
         runCurrent()
-        assertIs<DevServerState.Failed>(controller.state.value)
+        assertIs<DevServerState.Failed>(supervisor.state.value)
     }
 
     /** The Kobweb server of the module, up and recorded the way Kobweb records it. */
@@ -139,20 +139,20 @@ class DefaultDevServerControllerTest {
         detachedServerStopper.runningServers[kobwebHost] = "http://localhost:8086"
     }
 
-    private fun assertRunning(controller: DevServerController, host: PreviewHost, baseUrl: String) {
-        assertEquals(DevServerState.Running(host, baseUrl), controller.state.value)
+    private fun assertRunning(supervisor: DevServerSupervisor, host: PreviewHost, baseUrl: String) {
+        assertEquals(DevServerState.Running(host, baseUrl), supervisor.state.value)
     }
 
-    private suspend fun TestScope.adoptKobwebServer(controller: DevServerController) {
+    private suspend fun TestScope.adoptKobwebServer(supervisor: DevServerSupervisor) {
         kobwebServerRuns()
-        controller.requestRunning(
+        supervisor.requestRunning(
             kobwebHost,
             options(),
             retryAfterFailure = false
         )
         runCurrent()
         assertRunning(
-            controller,
+            supervisor,
             kobwebHost,
             "http://localhost:8086"
         )
@@ -166,11 +166,11 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_no_server_WHEN_request_running_THEN_starting_and_run_launched(): TestResult {
         return runTest {
-            val controller = createController()
+            val supervisor = createSupervisor()
 
-            requestWebpackLaunch(controller)
+            requestWebpackLaunch(supervisor)
 
-            assertEquals(DevServerState.Starting(webpackHost), controller.state.value)
+            assertEquals(DevServerState.Starting(webpackHost), supervisor.state.value)
             assertEquals(1, taskRunner.startedRuns.size)
         }
     }
@@ -178,10 +178,10 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_launch_in_progress_WHEN_request_running_again_for_same_host_THEN_no_second_launch(): TestResult {
         return runTest {
-            val controller = createController()
-            requestWebpackLaunch(controller)
+            val supervisor = createSupervisor()
+            requestWebpackLaunch(supervisor)
 
-            controller.requestRunning(
+            supervisor.requestRunning(
                 webpackHost,
                 options(),
                 retryAfterFailure = true
@@ -196,10 +196,10 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_running_server_answers_WHEN_request_running_for_same_host_THEN_nothing_launched(): TestResult {
         return runTest {
-            val controller = createController()
-            adoptKobwebServer(controller)
+            val supervisor = createSupervisor()
+            adoptKobwebServer(supervisor)
 
-            controller.requestRunning(
+            supervisor.requestRunning(
                 kobwebHost,
                 options(),
                 retryAfterFailure = true
@@ -207,7 +207,7 @@ class DefaultDevServerControllerTest {
             runCurrent()
 
             assertRunning(
-                controller,
+                supervisor,
                 kobwebHost,
                 "http://localhost:8086"
             )
@@ -218,18 +218,18 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_running_server_stopped_answering_WHEN_request_running_THEN_relaunched(): TestResult {
         return runTest {
-            val controller = createController()
-            adoptKobwebServer(controller)
+            val supervisor = createSupervisor()
+            adoptKobwebServer(supervisor)
             healthCheck.aliveUrls.clear()
 
-            controller.requestRunning(
+            supervisor.requestRunning(
                 kobwebHost,
                 options(),
                 retryAfterFailure = false
             )
             runCurrent()
 
-            assertEquals(DevServerState.Starting(kobwebHost), controller.state.value)
+            assertEquals(DevServerState.Starting(kobwebHost), supervisor.state.value)
             val run = taskRunner.startedRuns.single()
             assertEquals(":instances:web-preview-kobweb:kobwebStart", run.config.qualifiedTaskName)
         }
@@ -238,10 +238,10 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_running_server_WHEN_other_module_requested_THEN_previous_stops_and_new_launches(): TestResult {
         return runTest {
-            val controller = createController()
-            startWebpackServer(controller)
+            val supervisor = createSupervisor()
+            startWebpackServer(supervisor)
 
-            controller.requestRunning(
+            supervisor.requestRunning(
                 kobwebHost,
                 options(),
                 retryAfterFailure = false
@@ -249,7 +249,7 @@ class DefaultDevServerControllerTest {
             runCurrent()
 
             assertEquals(listOf(webpackHost.devServerRunName()), taskRunner.stoppedExecutionNames)
-            assertEquals(DevServerState.Starting(kobwebHost), controller.state.value)
+            assertEquals(DevServerState.Starting(kobwebHost), supervisor.state.value)
             val run = taskRunner.startedRuns.last()
             assertEquals(":instances:web-preview-kobweb:kobwebStart", run.config.qualifiedTaskName)
         }
@@ -258,17 +258,17 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_previous_launch_failed_WHEN_automatic_request_THEN_no_relaunch(): TestResult {
         return runTest {
-            val controller = createController()
-            failWebpackLaunch(controller)
+            val supervisor = createSupervisor()
+            failWebpackLaunch(supervisor)
 
-            controller.requestRunning(
+            supervisor.requestRunning(
                 webpackHost,
                 options(),
                 retryAfterFailure = false
             )
             runCurrent()
 
-            assertIs<DevServerState.Failed>(controller.state.value)
+            assertIs<DevServerState.Failed>(supervisor.state.value)
             assertEquals(1, taskRunner.startedRuns.size)
         }
     }
@@ -276,17 +276,17 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_previous_launch_failed_WHEN_explicit_request_THEN_relaunched(): TestResult {
         return runTest {
-            val controller = createController()
-            failWebpackLaunch(controller)
+            val supervisor = createSupervisor()
+            failWebpackLaunch(supervisor)
 
-            controller.requestRunning(
+            supervisor.requestRunning(
                 webpackHost,
                 options(),
                 retryAfterFailure = true
             )
             runCurrent()
 
-            assertEquals(DevServerState.Starting(webpackHost), controller.state.value)
+            assertEquals(DevServerState.Starting(webpackHost), supervisor.state.value)
             assertEquals(2, taskRunner.startedRuns.size)
         }
     }
@@ -294,10 +294,10 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_launch_of_one_module_failed_WHEN_another_module_already_answers_THEN_adopted(): TestResult {
         return runTest {
-            val controller = createController()
-            failWebpackLaunch(controller)
+            val supervisor = createSupervisor()
+            failWebpackLaunch(supervisor)
 
-            adoptKobwebServer(controller)
+            adoptKobwebServer(supervisor)
 
             assertEquals(1, taskRunner.startedRuns.size)
         }
@@ -306,17 +306,17 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_launch_of_one_module_failed_WHEN_silent_module_requested_automatically_THEN_not_launched(): TestResult {
         return runTest {
-            val controller = createController()
-            failWebpackLaunch(controller)
+            val supervisor = createSupervisor()
+            failWebpackLaunch(supervisor)
 
-            controller.requestRunning(
+            supervisor.requestRunning(
                 kobwebHost,
                 options(),
                 retryAfterFailure = false
             )
             runCurrent()
 
-            assertIs<DevServerState.Failed>(controller.state.value)
+            assertIs<DevServerState.Failed>(supervisor.state.value)
             assertEquals(1, taskRunner.startedRuns.size)
         }
     }
@@ -324,13 +324,13 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_running_server_WHEN_stop_THEN_stopped_and_run_terminated(): TestResult {
         return runTest {
-            val controller = createController()
-            startWebpackServer(controller)
+            val supervisor = createSupervisor()
+            startWebpackServer(supervisor)
 
-            controller.stop()
+            supervisor.stop()
             runCurrent()
 
-            assertEquals(DevServerState.Stopped, controller.state.value)
+            assertEquals(DevServerState.Stopped, supervisor.state.value)
             assertEquals(listOf(webpackHost.devServerRunName()), taskRunner.stoppedExecutionNames)
         }
     }
@@ -338,20 +338,20 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_stopped_server_WHEN_request_running_THEN_launched_again(): TestResult {
         return runTest {
-            val controller = createController()
-            startWebpackServer(controller)
-            controller.stop()
+            val supervisor = createSupervisor()
+            startWebpackServer(supervisor)
+            supervisor.stop()
             runCurrent()
             healthCheck.aliveUrls.clear()
 
-            controller.requestRunning(
+            supervisor.requestRunning(
                 webpackHost,
                 options(),
                 retryAfterFailure = false
             )
             runCurrent()
 
-            assertEquals(DevServerState.Starting(webpackHost), controller.state.value)
+            assertEquals(DevServerState.Starting(webpackHost), supervisor.state.value)
             assertEquals(2, taskRunner.startedRuns.size)
         }
     }
@@ -359,16 +359,16 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_launch_in_progress_WHEN_restart_THEN_old_run_stopped_new_launched_and_stale_exit_ignored(): TestResult {
         return runTest {
-            val controller = createController()
-            val firstRun = requestWebpackLaunch(controller)
+            val supervisor = createSupervisor()
+            val firstRun = requestWebpackLaunch(supervisor)
 
-            controller.restart(webpackHost, options())
+            supervisor.restart(webpackHost, options())
             runCurrent()
             firstRun.exit(isSuccess = false)
             advanceTimeBy(POLL_INTERVAL)
             runCurrent()
 
-            assertEquals(DevServerState.Starting(webpackHost), controller.state.value)
+            assertEquals(DevServerState.Starting(webpackHost), supervisor.state.value)
             assertEquals(2, taskRunner.startedRuns.size)
             assertEquals(listOf(webpackHost.devServerRunName()), taskRunner.stoppedExecutionNames)
         }
@@ -381,13 +381,13 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_adopted_server_WHEN_restart_THEN_it_is_stopped_and_the_run_launched(): TestResult {
         return runTest {
-            val controller = createController()
-            adoptKobwebServer(controller)
+            val supervisor = createSupervisor()
+            adoptKobwebServer(supervisor)
 
-            controller.restart(kobwebHost, options())
+            supervisor.restart(kobwebHost, options())
             runCurrent()
 
-            assertEquals(DevServerState.Starting(kobwebHost), controller.state.value)
+            assertEquals(DevServerState.Starting(kobwebHost), supervisor.state.value)
             assertEquals(listOf(kobwebHost), detachedServerStopper.stoppedHosts)
             val run = taskRunner.startedRuns.single()
             assertEquals(":instances:web-preview-kobweb:kobwebStart", run.config.qualifiedTaskName)
@@ -398,8 +398,8 @@ class DefaultDevServerControllerTest {
     fun GIVEN_launch_in_progress_WHEN_owning_scope_cancelled_THEN_run_stopped(): TestResult {
         return runTest {
             val scope = CoroutineScope(backgroundScope.coroutineContext + Job(backgroundScope.coroutineContext[Job]))
-            val controller = createController(scope)
-            requestWebpackLaunch(controller)
+            val supervisor = createSupervisor(scope)
+            requestWebpackLaunch(supervisor)
 
             scope.cancel()
             runCurrent()
@@ -411,9 +411,9 @@ class DefaultDevServerControllerTest {
     @Test
     fun GIVEN_launch_in_progress_WHEN_origin_awaited_with_first_THEN_server_keeps_running_afterwards(): TestResult {
         return runTest {
-            val controller = createController()
-            val run = requestWebpackLaunch(controller)
-            val awaitedRunning = async { controller.state.filterIsInstance<DevServerState.Running>().first() }
+            val supervisor = createSupervisor()
+            val run = requestWebpackLaunch(supervisor)
+            val awaitedRunning = async { supervisor.state.filterIsInstance<DevServerState.Running>().first() }
 
             run.serverComesUp(webpackHost, "http://localhost:8085")
             advanceTimeBy(POLL_INTERVAL)
@@ -421,7 +421,7 @@ class DefaultDevServerControllerTest {
 
             assertEquals(DevServerState.Running(webpackHost, "http://localhost:8085"), awaitedRunning.await())
             assertRunning(
-                controller,
+                supervisor,
                 webpackHost,
                 "http://localhost:8085"
             )

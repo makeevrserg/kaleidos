@@ -2,9 +2,9 @@ package com.makeevrserg.kaleidos.server.api.service
 
 import com.makeevrserg.kaleidos.core.coroutine.feature.CoroutineFeature
 import com.makeevrserg.kaleidos.host.api.model.PreviewHost
-import com.makeevrserg.kaleidos.server.api.api.DevServerController
 import com.makeevrserg.kaleidos.server.api.api.DevServerHealthCheck
 import com.makeevrserg.kaleidos.server.api.api.DevServerOriginResolver
+import com.makeevrserg.kaleidos.server.api.api.DevServerSupervisor
 import com.makeevrserg.kaleidos.server.api.model.DevServerLaunchOptions
 import com.makeevrserg.kaleidos.server.api.model.DevServerLaunchRequest
 import com.makeevrserg.kaleidos.server.api.model.DevServerState
@@ -27,12 +27,12 @@ import kotlinx.coroutines.flow.update
  * stops whatever is running. No launch can outlive its request, so nothing has to be serialised.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DefaultDevServerController(
+internal class DefaultDevServerSupervisor(
     launcher: LaunchDevServerUseCase,
     private val originResolver: DevServerOriginResolver,
     private val healthCheck: DevServerHealthCheck,
     coroutineFeature: CoroutineFeature
-) : DevServerController {
+) : DevServerSupervisor {
     private val request = MutableStateFlow<DevServerLaunchRequest?>(null)
 
     override val state: StateFlow<DevServerState> = request

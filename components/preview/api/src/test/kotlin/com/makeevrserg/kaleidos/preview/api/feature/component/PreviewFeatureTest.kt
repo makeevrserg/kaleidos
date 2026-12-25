@@ -24,7 +24,7 @@ import com.makeevrserg.kaleidos.preview.api.feature.model.PreviewFixtures.target
 import com.makeevrserg.kaleidos.preview.api.feature.model.PreviewScan
 import com.makeevrserg.kaleidos.preview.api.feature.model.SourceState
 import com.makeevrserg.kaleidos.preview.api.feature.usecase.LaunchPreviewServerUseCase
-import com.makeevrserg.kaleidos.server.api.fake.FakeDevServerController
+import com.makeevrserg.kaleidos.server.api.fake.FakeDevServerSupervisor
 import com.makeevrserg.kaleidos.server.api.model.DevServerLaunchOptions
 import com.makeevrserg.kaleidos.server.api.model.DevServerState
 import com.makeevrserg.kaleidos.server.api.model.RunningRequest
@@ -47,7 +47,7 @@ import kotlin.time.toJavaInstant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PreviewFeatureTest {
-    private val devServerController = FakeDevServerController()
+    private val devServerSupervisor = FakeDevServerSupervisor()
 
     private val hostLocator = FakePreviewHostLocator()
 
@@ -70,10 +70,10 @@ class PreviewFeatureTest {
 
     private fun TestScope.createFeature(): PreviewFeature {
         return PreviewFeature(
-            devServerController = devServerController,
+            devServerSupervisor = devServerSupervisor,
             serverLauncher = LaunchPreviewServerUseCase(
                 previewHarness = previewHarness,
-                devServerController = devServerController,
+                devServerSupervisor = devServerSupervisor,
                 previewNotifier = notifier
             ),
             hostLocator = hostLocator,
@@ -106,7 +106,7 @@ class PreviewFeatureTest {
             runCurrent()
 
             assertTrue(hostLocator.locatedFiles.isEmpty())
-            assertTrue(devServerController.runningRequests.isEmpty())
+            assertTrue(devServerSupervisor.runningRequests.isEmpty())
             assertEquals(target(), feature.state.value.target)
         }
     }
@@ -117,7 +117,7 @@ class PreviewFeatureTest {
             val feature = createVisibleFeatureWithCardFile()
 
             assertEquals(listOf(CARD_FILE), hostLocator.locatedFiles)
-            assertEquals(listOf(runningRequest(previewHost, false)), devServerController.runningRequests)
+            assertEquals(listOf(runningRequest(previewHost, false)), devServerSupervisor.runningRequests)
             assertEquals(hostFound, feature.state.value.target?.host)
         }
     }
@@ -132,7 +132,7 @@ class PreviewFeatureTest {
             runCurrent()
 
             assertTrue(hostLocator.locatedFiles.isEmpty())
-            assertTrue(devServerController.runningRequests.isEmpty())
+            assertTrue(devServerSupervisor.runningRequests.isEmpty())
         }
     }
 
@@ -145,7 +145,7 @@ class PreviewFeatureTest {
             runCurrent()
 
             assertEquals(1, hostLocator.locatedFiles.size)
-            assertEquals(2, devServerController.runningRequests.size)
+            assertEquals(2, devServerSupervisor.runningRequests.size)
         }
     }
 
@@ -165,7 +165,7 @@ class PreviewFeatureTest {
             runCurrent()
 
             assertEquals(listOf(CARD_FILE, BUTTON_FILE), hostLocator.locatedFiles)
-            assertEquals(listOf(runningRequest(otherHost, false)), devServerController.runningRequests)
+            assertEquals(listOf(runningRequest(otherHost, false)), devServerSupervisor.runningRequests)
             assertEquals(PreviewHostResolution.Found(otherHost), feature.state.value.target?.host)
         }
     }
@@ -184,7 +184,7 @@ class PreviewFeatureTest {
 
             assertEquals(listOf("No preview module"), notifier.errors)
             assertEquals(2, hostLocator.locatedFiles.size)
-            assertTrue(devServerController.runningRequests.isEmpty())
+            assertTrue(devServerSupervisor.runningRequests.isEmpty())
         }
     }
 
@@ -201,7 +201,7 @@ class PreviewFeatureTest {
             feature.onReconnect()
             runCurrent()
 
-            assertEquals(listOf(runningRequest(previewHost, true)), devServerController.runningRequests)
+            assertEquals(listOf(runningRequest(previewHost, true)), devServerSupervisor.runningRequests)
             assertEquals(hostFound, feature.state.value.target?.host)
         }
     }
@@ -217,7 +217,7 @@ class PreviewFeatureTest {
             runCurrent()
 
             assertEquals(1, toolWindowPresenter.showCount)
-            assertEquals(listOf(runningRequest(previewHost, true)), devServerController.runningRequests)
+            assertEquals(listOf(runningRequest(previewHost, true)), devServerSupervisor.runningRequests)
             assertEquals("app.CardPreview", feature.state.value.target?.focusedFqn)
         }
     }
@@ -247,7 +247,7 @@ class PreviewFeatureTest {
             feature.onToolWindowVisibilityChanged(isVisible = true)
             runCurrent()
 
-            assertEquals(listOf(runningRequest(previewHost, true)), devServerController.runningRequests)
+            assertEquals(listOf(runningRequest(previewHost, true)), devServerSupervisor.runningRequests)
         }
     }
 
@@ -259,7 +259,7 @@ class PreviewFeatureTest {
             feature.onToolWindowVisibilityChanged(isVisible = true)
             runCurrent()
 
-            assertEquals(1, devServerController.runningRequests.size)
+            assertEquals(1, devServerSupervisor.runningRequests.size)
         }
     }
 
@@ -272,19 +272,19 @@ class PreviewFeatureTest {
             runCurrent()
 
             assertEquals(2, hostLocator.locatedFiles.size)
-            assertEquals(runningRequest(previewHost, true), devServerController.runningRequests.last())
+            assertEquals(runningRequest(previewHost, true), devServerSupervisor.runningRequests.last())
         }
     }
 
     @Test
-    fun GIVEN_found_host_WHEN_restart_requested_THEN_controller_restarts_that_host(): TestResult {
+    fun GIVEN_found_host_WHEN_restart_requested_THEN_supervisor_restarts_that_host(): TestResult {
         return runTest {
             val feature = createVisibleFeatureWithCardFile()
 
             feature.onRestartServer()
             runCurrent()
 
-            assertEquals(listOf(previewHost), devServerController.restartedHosts)
+            assertEquals(listOf(previewHost), devServerSupervisor.restartedHosts)
         }
     }
 
@@ -296,7 +296,7 @@ class PreviewFeatureTest {
             createVisibleFeatureWithCardFile()
 
             assertEquals(listOf(previewHost), previewHarness.installedHosts)
-            assertTrue(devServerController.runningRequests.isEmpty())
+            assertTrue(devServerSupervisor.runningRequests.isEmpty())
             assertEquals(listOf("Could not generate the preview page: generation failed"), notifier.errors)
         }
     }
@@ -311,8 +311,8 @@ class PreviewFeatureTest {
             runCurrent()
 
             assertEquals(listOf(previewHost, previewHost), previewHarness.installedHosts)
-            assertEquals(1, devServerController.runningRequests.size)
-            assertTrue(devServerController.restartedHosts.isEmpty())
+            assertEquals(1, devServerSupervisor.runningRequests.size)
+            assertTrue(devServerSupervisor.restartedHosts.isEmpty())
             assertEquals(listOf("Could not generate the preview page: generation failed"), notifier.errors)
         }
     }
@@ -325,19 +325,19 @@ class PreviewFeatureTest {
             feature.onRestartServer()
             runCurrent()
 
-            assertTrue(devServerController.restartedHosts.isEmpty())
+            assertTrue(devServerSupervisor.restartedHosts.isEmpty())
         }
     }
 
     @Test
-    fun GIVEN_running_server_WHEN_stop_requested_THEN_controller_stops(): TestResult {
+    fun GIVEN_running_server_WHEN_stop_requested_THEN_supervisor_stops(): TestResult {
         return runTest {
             val feature = createVisibleFeatureWithCardFile()
 
             feature.onStopServer()
             runCurrent()
 
-            assertEquals(1, devServerController.stopCount)
+            assertEquals(1, devServerSupervisor.stopCount)
         }
     }
 
@@ -346,7 +346,7 @@ class PreviewFeatureTest {
         return runTest {
             val feature = createVisibleFeatureWithCardFile()
 
-            devServerController.mutableState.value = running
+            devServerSupervisor.mutableState.value = running
             runCurrent()
 
             assertEquals("http://localhost:8085/kaleidos.html?preview=app.CardPreview", feature.state.value.previewUrl)
@@ -359,7 +359,7 @@ class PreviewFeatureTest {
         return runTest {
             val feature = createVisibleFeatureWithCardFile()
 
-            devServerController.mutableState.value = DevServerState.Failed("Gradle task failed")
+            devServerSupervisor.mutableState.value = DevServerState.Failed("Gradle task failed")
             runCurrent()
 
             assertEquals(listOf("Gradle task failed"), notifier.errors)
@@ -371,7 +371,7 @@ class PreviewFeatureTest {
     fun GIVEN_page_shown_WHEN_source_changes_and_page_reloads_THEN_freshness_follows(): TestResult {
         return runTest {
             val feature = createVisibleFeatureWithCardFile()
-            devServerController.mutableState.value = running
+            devServerSupervisor.mutableState.value = running
             runCurrent()
             feature.onPageLoaded(PageLoad.Succeeded)
 
@@ -397,7 +397,7 @@ class PreviewFeatureTest {
             runCurrent()
 
             assertTrue(hostLocator.locatedFiles.isEmpty())
-            assertTrue(devServerController.runningRequests.isEmpty())
+            assertTrue(devServerSupervisor.runningRequests.isEmpty())
         }
     }
 
@@ -405,7 +405,7 @@ class PreviewFeatureTest {
     fun GIVEN_shown_page_WHEN_another_file_is_selected_THEN_the_page_is_dropped_before_its_scan(): TestResult {
         return runTest {
             val feature = createVisibleFeatureWithCardFile()
-            devServerController.mutableState.value = running
+            devServerSupervisor.mutableState.value = running
             runCurrent()
             feature.onPageLoaded(PageLoad.Succeeded)
 
@@ -421,7 +421,7 @@ class PreviewFeatureTest {
     fun GIVEN_page_that_could_not_be_rendered_WHEN_reconnect_THEN_the_browser_is_given_the_page_again(): TestResult {
         return runTest {
             val feature = createVisibleFeatureWithCardFile()
-            devServerController.mutableState.value = running
+            devServerSupervisor.mutableState.value = running
             runCurrent()
             feature.onPageLoaded(PageLoad.Foreign)
 
@@ -436,7 +436,7 @@ class PreviewFeatureTest {
     fun GIVEN_running_server_WHEN_the_address_answers_with_another_page_THEN_the_state_says_so(): TestResult {
         return runTest {
             val feature = createVisibleFeatureWithCardFile()
-            devServerController.mutableState.value = running
+            devServerSupervisor.mutableState.value = running
             runCurrent()
 
             feature.onPageLoaded(PageLoad.Foreign)
@@ -449,7 +449,7 @@ class PreviewFeatureTest {
     fun GIVEN_shown_page_WHEN_the_browser_reports_a_failure_THEN_the_reason_reaches_the_state(): TestResult {
         return runTest {
             val feature = createVisibleFeatureWithCardFile()
-            devServerController.mutableState.value = running
+            devServerSupervisor.mutableState.value = running
             runCurrent()
 
             feature.onPageLoaded(PageLoad.Failed("ERR_CONNECTION_REFUSED"))
@@ -469,7 +469,7 @@ class PreviewFeatureTest {
             assertEquals(listOf(previewHost, previewHost), previewHarness.installedHosts)
             assertEquals(
                 listOf(runningRequest(previewHost, false), runningRequest(previewHost, false)),
-                devServerController.runningRequests
+                devServerSupervisor.runningRequests
             )
         }
     }

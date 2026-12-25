@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Owns the dev server of the current preview module. The server lives no longer than the scope of the
- * controller: closing the project stops every run the plugin started.
+ * supervisor: closing the project stops every run the plugin started.
  */
-interface DevServerController {
+interface DevServerSupervisor {
     val state: StateFlow<DevServerState>
 
     /**

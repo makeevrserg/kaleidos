@@ -1,14 +1,14 @@
 package com.makeevrserg.kaleidos.server.api.fake
 
 import com.makeevrserg.kaleidos.host.api.model.PreviewHost
-import com.makeevrserg.kaleidos.server.api.api.DevServerController
+import com.makeevrserg.kaleidos.server.api.api.DevServerSupervisor
 import com.makeevrserg.kaleidos.server.api.model.DevServerLaunchOptions
 import com.makeevrserg.kaleidos.server.api.model.DevServerState
 import com.makeevrserg.kaleidos.server.api.model.RunningRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class FakeDevServerController : DevServerController {
+class FakeDevServerSupervisor : DevServerSupervisor {
     val mutableState = MutableStateFlow<DevServerState>(DevServerState.Stopped)
 
     val runningRequests = mutableListOf<RunningRequest>()

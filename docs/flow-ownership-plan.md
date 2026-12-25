@@ -13,7 +13,7 @@
 отдаётся через `stateIn` на scope владельца, поэтому `state.first { ... }` безопасен и не трогает ресурс.
 
 Образец уже в коде: `components/server/api/.../DevServerLauncher.kt` (cold flow одного запуска) и
-`DefaultDevServerController.kt` (`request.flatMapLatest { launcher.launch(it.host) }.stateIn(...)`),
+`DefaultDevServerSupervisor.kt` (`request.flatMapLatest { launcher.launch(it.host) }.stateIn(...)`),
 коммиты `bf4e88c`, `d5e6aca`, `b1d709c`.
 
 ## Пункты
