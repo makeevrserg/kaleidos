@@ -2,14 +2,14 @@
 # Kotlin
 kotlin-version = "2.5.0" # https://github.com/JetBrains/kotlin
 # Match the kotlinx-coroutines version bundled with the target IntelliJ Platform (1.10.2-intellij-1)
-kotlinx-coroutines = "1.10.2" # https://github.com/Kotlin/kotlinx.coroutines
+kotlinx-coroutines = "1.11.0" # https://github.com/Kotlin/kotlinx.coroutines
 # IntelliJ Platform
 intellij-platform = "2.18.1" # https://github.com/JetBrains/intellij-platform-gradle-plugin
 # klibs
-klibs-gradleplugin = "2.11.1" # https://github.com/makeevrserg/gradle-plugin
-klibs-rules = "0.43.0" # https://github.com/Astra-Interactive/rules-architecture
+klibs-gradleplugin = "2.15.1" # https://github.com/makeevrserg/gradle-plugin
+klibs-rules = "0.43.1" # https://github.com/Astra-Interactive/rules-architecture
 # Compose
-compose-multiplatform = "1.12.2" # https://github.com/JetBrains/compose-multiplatform
+compose-multiplatform = "1.13.0" # https://github.com/JetBrains/compose-multiplatform
 
 [libraries]
 # Kotlin
